@@ -14,7 +14,10 @@ export const getInventario = async (req, res) => {
 export const createInventario = async (req, res) => {
     try {
         const inventarioRepository = AppDataSource.getRepository(InventarioSchema);
-        const nuevoArticulo = inventarioRepository.create(req.body);
+        const { articulo, unidad_medida, cantidad, stockMinimo, codigoBarras, clave, foto, estatus } = req.body;
+        const nuevoArticulo = inventarioRepository.create({
+            articulo, unidad_medida, cantidad, stockMinimo, codigoBarras, clave, foto, estatus,
+        });
         const resultado = await inventarioRepository.save(nuevoArticulo);
         res.status(201).json(resultado);
     } catch (error) {

@@ -8,8 +8,10 @@ import StudyRequestPage from './pages/StudyRequestPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import CreateAccountPage from './pages/CreateAccountPage.jsx';
 import StudyRequestsListPage from './pages/StudyRequestsListPage.jsx';
+import InventoryPage from './pages/InventoryPage.jsx';
 
 function App() {
+  if (window.location.pathname === '/inventario') return <InventoryPage />;
   if (window.location.pathname === '/login') return <LoginPage />;
   if (window.location.pathname === '/crear-cuenta') return <CreateAccountPage />;
   if (window.location.pathname === '/solicitudes-estudios/listado') return <StudyRequestsListPage />;

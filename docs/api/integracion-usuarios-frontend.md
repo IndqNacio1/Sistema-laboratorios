@@ -4,6 +4,7 @@
 
 - `GET /api/usuarios`: consulta autenticada; administrador ve todas las sucursales y supervisor solo la propia.
 - `POST /api/usuarios`: solo administrador, registra con `nombre`, `apellidos`, `correo`, `password`, `rol` y `sucursalId`.
+- `PUT /api/usuarios/:id`: solo administrador, actualiza datos, rol, sucursal y estatus. Requiere `updated_at` del listado para detectar ediciones simultaneas.
 - `GET /api/usuarios/opciones-registro`: solo administrador, devuelve sucursales activas y vigentes y roles disponibles.
 - `GET /api/auth/me`: consulta la identidad y sucursal de la sesion actual sin devolver contrasena.
 - Busqueda por nombre o correo y filtro por rol sobre los registros recibidos.
@@ -42,15 +43,19 @@ campos adicionales, incluida la contrasena, antes de guardarlos en estado.
 
 El registro permite elegir la sucursal y crea la cuenta con estatus activo.
 No utiliza Matriz como asignacion implicita: sucursalId es obligatorio.
-Los filtros de sucursal y estatus quedan pendientes de integrar con estos campos.
+Los filtros de sucursal y estatus se combinan con la busqueda y el filtro por rol.
 El valor historico `recepcionista` se migra a `recepcion`.
 
 ## Dependencias pendientes del backend
 
-- Implementar la ruta de edicion. `usuario.routes.js` solo registra GET y POST;
-  los PUT/PATCH descritos en documentos anteriores aun no existen.
-- Implementar rutas para cambios de estado y asignacion de sucursal.
 - Completar la proteccion de los demas modulos. Usuarios y solicitudes ya requieren JWT y verifican rol y sucursal.
+
+La edicion conserva UUID y contrasena. Cambiar el estado requiere confirmacion.
+Una cuenta inactiva pierde el acceso, incluida una sesion emitida previamente.
+El servidor rechaza correos duplicados, conflictos de version y reasignacion
+a sucursales inactivas. Debe conservarse al menos un administrador activo.
+La suite completa pasa 92 pruebas. Se verifico el flujo real de edicion,
+recarga, cambio de rol y sucursal, desactivacion y reactivacion en navegador.
 
 ## Verificacion
 

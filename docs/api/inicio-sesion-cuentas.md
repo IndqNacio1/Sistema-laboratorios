@@ -27,6 +27,7 @@ por el responsable del entorno; no existe alta publica de administradores.
 | GET | /api/usuarios/opciones-registro | Administrador. Devuelve sucursales activas/vigentes y roles. |
 | POST | /api/usuarios | Administrador. Recibe nombre, apellidos, correo, password, rol y sucursalId; devuelve cuenta sin hash, estado activo y respuesta 201. |
 | GET | /api/usuarios | Administrador: todas las cuentas. Supervisor: su sucursal. Otros roles: 403. |
+| PUT | /api/usuarios/:id | Administrador. Actualiza nombre, apellidos, correo, rol, sucursalId y estatus, con updated_at para detectar conflictos de edicion. |
 
 El correo se normaliza sin distinguir mayusculas y PostgreSQL garantiza
 unicidad. Un duplicado devuelve 409. Nombre y apellidos admiten hasta 100

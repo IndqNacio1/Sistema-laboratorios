@@ -9,7 +9,17 @@ export async function getUsers(options) {
   const data = await requestUsers(options);
   const rows = Array.isArray(data) ? data : data?.data;
   if (!Array.isArray(rows)) throw new Error('El servidor devolvio un listado de usuarios no valido.');
-  return rows.map(({ id, nombre, correo, rol }) => ({ id, nombre, correo, rol }));
+  return rows.map(({ id, nombre, apellidos, correo, rol, sucursalId, sucursalNombre, estatus, updated_at }) =>
+    ({ id, nombre, apellidos: apellidos || '', correo, rol, sucursalId, sucursalNombre, estatus, updated_at }));
+}
+
+export async function updateUser(user) {
+  const { nombre, apellidos, correo, rol, sucursalId, estatus, updated_at } = user;
+  const saved = await requestJson('/usuarios/' + encodeURIComponent(user.id), {
+    method: 'PUT', body: { nombre: nombre.trim(), apellidos: apellidos.trim(), correo: correo.trim(), rol, sucursalId, estatus, updated_at },
+  });
+  if (saved?.id !== user.id) throw new Error('No se pudo confirmar la actualización. Vuelve a consultar el listado.');
+  return saved;
 }
 
 export function getUserPayload(formValues) {

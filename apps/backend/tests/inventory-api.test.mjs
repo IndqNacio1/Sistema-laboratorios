@@ -40,6 +40,8 @@ test('movimientos de inventario con permisos, historial y existencias en Postgre
       assert.equal((await send('/movimientos', entry, operativeId)).status, 403);
       assert.equal((await send('/movimientos', undefined, operativeId)).status, 403);
       assert.equal((await send('', undefined, operativeId)).status, 200);
+      assert.equal((await send('', { articulo: '  ', unidad_medida: 'piezas', stockMinimo: 1 })).status, 400);
+      assert.equal((await send('', { articulo: 'No se registra', unidad_medida: 'piezas', stockMinimo: -1 })).status, 400);
     });
     await t.test('una entrada actualiza las existencias y el reintento conserva un solo registro', async () => {
       const responses = await Promise.all([send('/movimientos', entry), send('/movimientos', entry)]);

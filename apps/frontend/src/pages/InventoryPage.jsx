@@ -3,10 +3,13 @@ import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
 import { getCurrentUser } from '../services/authService.js';
 import { getInventory, getMovements, saveMovement } from '../services/inventoryService.js';
+import { clearSession } from '../services/session.js';
+import InventoryCatalog from '../components/InventoryCatalog.jsx';
 
 const filtersInitial = { productoId: '', tipo: '', desde: '', hasta: '' };
 const movementInitial = { productoId: '', tipo: 'entrada', cantidad: '', motivo: '' };
 const types = { entrada: 'Entrada', salida: 'Salida', ajuste: 'Ajuste' };
+const loginUrl = '/login?next=%2Finventario';
 const input = 'mt-1 block w-full rounded border border-slate-300 bg-white px-3 py-2';
 const button = 'rounded border border-slate-300 px-3 py-2 text-sm disabled:opacity-50';
 const formatDate = new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' });
@@ -42,14 +45,17 @@ export default function InventoryPage() {
     const controller = new AbortController();
     const { signal } = controller;
     async function load() {
+      let current;
       try {
-        const current = await getCurrentUser({ signal });
+        current = await getCurrentUser({ signal });
         const items = await getInventory(signal);
         if (signal.aborted) return;
         setUser(current);
         setProducts(items);
       } catch (error) {
-        if (!signal.aborted) setAccessError(error);
+        if (signal.aborted) return;
+        if (current && error.status !== 401) setUser(current);
+        setAccessError(error);
       }
     }
     load();
@@ -57,16 +63,20 @@ export default function InventoryPage() {
   }, []);
 
   useEffect(() => {
-    if (!canManage) return;
+    if (!canManage || accessError) return;
     const controller = new AbortController();
     const { signal } = controller;
     setHistory(null);
     setHistoryError('');
     getMovements(applied, page, signal)
       .then((data) => { if (!signal.aborted) setHistory(data); })
-      .catch((error) => { if (!signal.aborted) setHistoryError(error.message); });
+      .catch((error) => {
+        if (signal.aborted) return;
+        if (error.status === 401) setAccessError(error);
+        else setHistoryError(error.message);
+      });
     return () => controller.abort();
-  }, [canManage, applied, page, revision]);
+  }, [canManage, applied, page, revision, accessError]);
 
   function updateMovement(event) {
     const { name, value } = event.target;
@@ -108,20 +118,28 @@ export default function InventoryPage() {
   }
 
   return (
-    <AppShell title="Inventario" subtitle="Almacén" branchName={user?.sucursalNombre || 'Sin sesión'}>
+    <AppShell title="Inventario" subtitle="Almacén" branchName={accessError?.status === 401 ? 'Sin sesión' : user?.sucursalNombre || '—'}>
       {accessError ? (
         <div role="alert" className="rounded bg-white p-4 text-sm">
-          <p>{accessError.message}</p>
-          <a className="mt-2 inline-block underline" href="/login?next=%2Finventario">Iniciar sesión</a>
+          <p>{accessError.status === 403 && user
+            ? 'Tu cuenta no tiene acceso a Inventario. Administración y Supervisión pueden registrar movimientos. El personal operativo puede consultar existencias.'
+            : accessError.message}</p>
+          {accessError.status === 401 ? (
+            <a className="mt-2 inline-block underline" href={loginUrl}>Iniciar sesión</a>
+          ) : accessError.status === 403 ? (
+            <button type="button" className="mt-2 underline" onClick={() => {
+              clearSession();
+              window.location.assign(loginUrl);
+            }}>Cambiar de cuenta</button>
+          ) : (
+            <button type="button" className="mt-2 underline" onClick={() => window.location.reload()}>Reintentar</button>
+          )}
         </div>
       ) : !user ? <p role="status">Cargando inventario...</p> : !canManage ? (
-        <DataTable columns={[
-          { key: 'articulo', label: 'Insumo' },
-          { key: 'cantidad', label: 'Existencias' },
-          { key: 'unidad_medida', label: 'Unidad' },
-        ]} rows={products.filter((item) => item.estatus === 'activo')} />
+        <InventoryCatalog products={products} canManage={false} />
       ) : (
         <div className="space-y-5">
+          <InventoryCatalog products={products} canManage onCreated={(item) => setProducts((items) => [...items, item])} />
           <section className="rounded border border-slate-200 bg-white p-4">
             <h3 className="font-semibold">Registrar movimiento</h3>
             <form onSubmit={submitMovement} className="mt-4 space-y-3">

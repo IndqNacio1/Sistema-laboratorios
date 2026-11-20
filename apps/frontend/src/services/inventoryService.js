@@ -8,3 +8,5 @@ export function getMovements(filters, page, signal) {
 }
 
 export const saveMovement = (body) => requestJson('/inventarios/movimientos', { method: 'POST', body });
+
+export const createInventoryItem = (body) => requestJson('/inventarios', { method: 'POST', body });

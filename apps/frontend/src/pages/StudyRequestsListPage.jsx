@@ -17,7 +17,10 @@ const columns = [
 export default function StudyRequestsListPage() {
   const [data, setData] = useState(null);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({ search: '', estado: '', page: 1 });
+  const [filters, setFilters] = useState(() => {
+    const estado = new URLSearchParams(window.location.search).get('estado') || '';
+    return { search: '', estado: Object.hasOwn(states, estado) ? estado : '', page: 1 };
+  });
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

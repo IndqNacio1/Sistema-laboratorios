@@ -1,49 +1,70 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import DataTable from '../components/DataTable.jsx';
 import StatCard from '../components/StatCard.jsx';
 import AppShell from '../layouts/AppShell.jsx';
-import { dashboardStats, moduleSummary, recentStudies } from '../data/dashboardData.js';
+import { getStudyRequests } from '../services/studyRequestService.js';
 
-const studyColumns = [
-  { key: 'folio', label: 'Folio' },
+const states = { pendiente: 'Pendiente', en_proceso: 'En proceso', completado: 'Completado', cancelado: 'Cancelado' };
+const columns = [
+  { key: 'id', label: 'Folio', render: (id) => <span className="whitespace-nowrap">{id}</span> },
   { key: 'paciente', label: 'Paciente' },
   { key: 'servicio', label: 'Servicio' },
-  { key: 'estado', label: 'Estado' },
-  { key: 'sucursal', label: 'Sucursal' },
+  { key: 'estado', label: 'Estado', render: (state) => states[state] || state },
 ];
 
-function DashboardPage() {
+export default function DashboardPage() {
+  const [summary, setSummary] = useState(null);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    setSummary(null);
+    setError(null);
+    Promise.all([
+      getStudyRequests({ signal }),
+      getStudyRequests({ estado: 'pendiente', signal }),
+      getStudyRequests({ estado: 'en_proceso', signal }),
+    ]).then(([all, pending, processing]) => {
+      if (!signal.aborted) setSummary({ all, pending: pending.total, processing: processing.total });
+    }).catch((failure) => {
+      if (!signal.aborted) setError(failure);
+    }).finally(() => {
+      if (!signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [revision]);
+
+  const user = summary?.all.usuario;
   return (
-    <AppShell>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {dashboardStats.map((stat) => (
-          <StatCard key={stat.label} {...stat} />
-        ))}
-      </section>
-
-      <section className="mt-6 grid gap-6 xl:grid-cols-[1fr_320px]">
-        <div>
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-semibold">Estudios recientes</h3>
-            <span className="text-sm text-slate-500">Datos de prueba</span>
-          </div>
-          <DataTable columns={studyColumns} rows={recentStudies} />
+    <AppShell title="Resumen operativo" branchName={user?.sucursalNombre || '—'}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-semibold">Solicitudes de estudios</h3>
+        <button type="button" disabled={loading} onClick={() => setRevision((value) => value + 1)} className="rounded border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-50">Actualizar</button>
+      </div>
+      {loading ? <p role="status">Cargando resumen...</p> : error ? (
+        <div role="alert" className="rounded bg-white p-4 text-sm">
+          <p>{error.message}</p>
+          {error.status === 401 ? <a href="/login?next=%2Fdashboard" className="mt-2 inline-block underline">Iniciar sesión</a>
+            : <button type="button" onClick={() => setRevision((value) => value + 1)} className="mt-2 underline">Reintentar</button>}
         </div>
-
-        <div>
-          <h3 className="mb-3 text-base font-semibold">Modulos prioritarios</h3>
-          <div className="space-y-3">
-            {moduleSummary.map((module) => (
-              <article key={module.title} className="rounded border border-slate-200 bg-white p-4 shadow-sm">
-                <h4 className="font-medium text-slate-900">{module.title}</h4>
-                <p className="mt-1 text-sm text-slate-600">{module.description}</p>
-              </article>
-            ))}
+      ) : summary && <>
+        <section className="grid gap-4 sm:grid-cols-3">
+          <a href="/solicitudes-estudios/listado" className="rounded focus:outline-none focus:ring-2 focus:ring-slate-500"><StatCard label="Total de solicitudes" value={summary.all.total} detail={user.rol === 'administrador' ? 'Todas las sucursales' : user.sucursalNombre} /></a>
+          <a href="/solicitudes-estudios/listado?estado=pendiente" className="rounded focus:outline-none focus:ring-2 focus:ring-slate-500"><StatCard label="Pendientes" value={summary.pending} detail="Ver solicitudes pendientes" /></a>
+          <a href="/solicitudes-estudios/listado?estado=en_proceso" className="rounded focus:outline-none focus:ring-2 focus:ring-slate-500"><StatCard label="En proceso" value={summary.processing} detail="Ver estudios en proceso" /></a>
+        </section>
+        <section className="mt-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-semibold">Solicitudes recientes</h3>
+            <a href="/solicitudes-estudios/listado" className="text-sm underline">Ver todas</a>
           </div>
-        </div>
-      </section>
+          <DataTable columns={columns} rows={summary.all.items.slice(0, 5)} emptyMessage="Aún no hay solicitudes registradas." />
+        </section>
+      </>}
     </AppShell>
   );
 }
-
-export default DashboardPage;

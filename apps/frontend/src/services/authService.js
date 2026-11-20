@@ -16,5 +16,5 @@ export async function getCurrentUser(options) {
 
 export function getLoginDestination(search = '') {
   const next = new URLSearchParams(search).get('next');
-  return ['/crear-cuenta', '/usuarios', '/inventario', '/solicitudes-estudios', '/solicitudes-estudios/listado'].includes(next) ? next : '/solicitudes-estudios/listado';
+  return ['/crear-cuenta', '/usuarios', '/dashboard', '/inventario', '/solicitudes-estudios', '/solicitudes-estudios/listado'].includes(next) ? next : '/solicitudes-estudios/listado';
 }

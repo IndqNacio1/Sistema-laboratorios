@@ -29,6 +29,11 @@ try {
     if (!version.rowCount) throw new Error('El esquema existe pero no tiene la version esperada. Revisalo antes de migrar.');
     console.log('Modelo del laboratorio ya instalado.');
   }
+  const resultVersion = await client.query("SELECT version FROM laboratorio.schema_migrations WHERE version = '003_resultados_pdf'");
+  if (!resultVersion.rowCount) {
+    await client.query(await readFile(new URL('../database/003_resultados_pdf.sql', import.meta.url), 'utf8'));
+    console.log('Soporte de resultados PDF instalado.');
+  }
   const env = dotenv.parse(await readFile(envFile, 'utf8'));
   if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {
     await appendFile(envFile, `\nJWT_SECRET=${randomBytes(48).toString('hex')}\n`);

@@ -2,7 +2,7 @@ import { clearSession, getSessionToken } from './session.js';
 
 const apiUrl = (import.meta.env?.VITE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
 
-export async function requestJson(path, { method = 'GET', body, signal, conflictMessage, unauthorizedMessage, forbiddenMessage } = {}) {
+export async function requestJson(path, { method = 'GET', body, signal, conflictMessage, unauthorizedMessage, forbiddenMessage, formData, responseType } = {}) {
   const controller = new AbortController();
   const abort = () => controller.abort();
   const timeout = setTimeout(abort, 15000);
@@ -14,9 +14,10 @@ export async function requestJson(path, { method = 'GET', body, signal, conflict
       method,
       headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(formData ? { body: formData } : {}),
       signal: controller.signal,
     });
-    const data = await response.json().catch(() => null);
+    const data = response.ok && responseType === 'blob' ? await response.blob() : await response.json().catch(() => null);
     if (!response.ok) {
       if (response.status === 401) {
         clearSession();

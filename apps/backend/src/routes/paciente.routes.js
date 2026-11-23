@@ -1,11 +1,15 @@
 import { Router } from 'express';
 import { getPacientes, getPaciente, createPaciente, updatePaciente } from '../controllers/paciente.controller.js';
+import { authenticate } from '../middlewares/authenticate.js';
+import { autorizarRoles } from '../middlewares/autorizarRoles.js';
+import { patientScope } from '../middlewares/patientScope.js';
 
 const router = Router();
+router.use(authenticate);
 
-router.get('/', getPacientes);
-router.post('/', createPaciente);
-router.get('/:id', getPaciente);
-router.put('/:id', updatePaciente);
+router.get('/', patientScope, getPacientes);
+router.post('/', autorizarRoles('administrador', 'supervisor', 'recepcion'), patientScope, createPaciente);
+router.get('/:id', patientScope, getPaciente);
+router.put('/:id', autorizarRoles('administrador', 'supervisor', 'recepcion'), patientScope, updatePaciente);
 
 export default router;

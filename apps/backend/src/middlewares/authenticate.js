@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { AppDataSource } from '../config/db.js';
-import { UsuarioSchema } from '../entities/Laboratorio.js';
+import { UsuarioSchema, SucursalSchema } from '../entities/Laboratorio.js';
 
 export async function authenticate(req, res, next) {
   const header = req.get('authorization');
@@ -15,6 +15,10 @@ export async function authenticate(req, res, next) {
   try {
     const user = await AppDataSource.getRepository(UsuarioSchema).findOneBy({ id: payload.id });
     if (!user || user.estatus !== 'activo') return res.status(401).json({ message: 'La cuenta no esta disponible.' });
+    const branch = await AppDataSource.getRepository(SucursalSchema).findOneBy({ id: user.sucursalId });
+    if (!branch || branch.estatus !== 'activo' || (branch.expiresAt && new Date(branch.expiresAt) <= new Date())) {
+      return res.status(403).json({ message: 'Tu sucursal no está disponible.' });
+    }
     req.user = user;
     next();
   } catch {

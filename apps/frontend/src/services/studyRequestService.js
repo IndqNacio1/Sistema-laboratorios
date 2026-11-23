@@ -1,5 +1,13 @@
 import { requestJson } from './apiClient.js';
 
+export function uploadStudyResult(id, file) {
+  const formData = new FormData();
+  formData.append('documento', file);
+  return requestJson('/solicitudes-estudios/' + encodeURIComponent(id) + '/upload', { method: 'POST', formData });
+}
+
+export const downloadStudyResult = (id) => requestJson('/solicitudes-estudios/' + encodeURIComponent(id) + '/resultado', { responseType: 'blob' });
+
 export async function getStudyRequests({ search = '', estado = '', page = 1, signal } = {}) {
   const query = new URLSearchParams({ search: search.trim(), estado, page: String(page), limit: '20' });
   const data = await requestJson(`/solicitudes-estudios?${query}`, { signal });

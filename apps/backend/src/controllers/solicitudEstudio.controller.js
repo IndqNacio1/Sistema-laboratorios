@@ -31,6 +31,7 @@ export async function listSolicitudes(req, res) {
       .addSelect('estudio.servicioId', 'servicioId').addSelect('paciente.sucursalId', 'sucursalId')
       .addSelect("concat_ws(' ', paciente.nombre, paciente.apellidos)", 'paciente')
       .addSelect('servicio.nombre', 'servicio')
+      .addSelect('estudio.rutaPdf IS NOT NULL', 'tieneResultado')
       .orderBy('estudio.fecha', 'DESC').addOrderBy('estudio.id', 'DESC')
       .offset((Number(page) - 1) * Number(limit)).limit(Number(limit)).getRawMany();
     res.json({ items, total, page: Number(page), limit: Number(limit),

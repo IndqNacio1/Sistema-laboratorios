@@ -36,6 +36,7 @@ npm run dev:backend
 - [Contratos de API - Usuarios](docs/api/contratos-usuarios.md)
 - [Integracion del frontend de usuarios](docs/api/integracion-usuarios-frontend.md)
 - [Inicio de sesion y creacion de cuentas](docs/api/inicio-sesion-cuentas.md)
+- [Integración de resultados, pagos y auditoría del PR 9](docs/api/integracion-pr9-cristhian.md)
 - [Integracion de pacientes](docs/api/integracion-pacientes.md)
 - [Integracion del catalogo de servicios](docs/api/integracion-servicios.md)
 - [Integracion de sucursales](docs/api/integracion-sucursales.md)

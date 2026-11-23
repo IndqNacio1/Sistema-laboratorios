@@ -98,7 +98,7 @@ vista movil sin desbordamiento de pagina. La suite completa pasa 76 pruebas.
 
 ## Pendientes y limites
 
-- Usuarios y solicitudes requieren sesion y permisos. Los demas endpoints anteriores de administracion mantienen el acceso existente; falta completar su proteccion.
+- Usuarios, solicitudes, pacientes, servicios, sucursales, inventario y ventas requieren sesion. Los permisos y resultados PDF vigentes se detallan en integracion-pr9-cristhian.md.
 - Agregar idempotencia antes de habilitar reintentos automaticos. Bloquear dobles clics no evita duplicados si se pierde una respuesta y se reenvia manualmente.
 - Implementar la ficha detallada y el seguimiento de cambios de estado. El listado actual es de consulta y no modifica solicitudes.
 - Definir precio historico, cobros, inventario y auditoria del flujo.

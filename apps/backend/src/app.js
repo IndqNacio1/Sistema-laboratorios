@@ -9,6 +9,11 @@ import ventaRoutes from './routes/venta.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import sucursalRoutes from './routes/sucursal.routes.js';
 import solicitudRoutes from './routes/solicitudEstudio.routes.js';
+import pagoRoutes from './routes/pago.routes.js';
+import reporteRoutes from './routes/reporte.routes.js';
+import { registrarAuditoria } from './middlewares/auditoria.js';
+import errorHandler from './middlewares/errorHandler.js';
+import rateLimit from 'express-rate-limit';
 
 const app = express();
 
@@ -25,14 +30,19 @@ app.get('/api/health', async (req, res) => {
     res.status(503).json({ estatus: 'ERROR', baseDeDatos: 'no disponible' });
   }
 });
-app.use('/api/usuarios', usuarioRoutes);
-app.use('/api/pacientes', pacienteRoutes);
-app.use('/api/sucursales', sucursalRoutes);
-app.use('/api/solicitudes-estudios', solicitudRoutes);
-app.use('/api/estudios', estudioRoutes);
-app.use('/api/servicios', estudioRoutes);
-app.use('/api/inventarios', inventarioRoutes);
+app.use('/api/usuarios', registrarAuditoria('Usuarios'), usuarioRoutes);
+app.use('/api/pacientes', registrarAuditoria('Pacientes'), pacienteRoutes);
+app.use('/api/sucursales', registrarAuditoria('Sucursales'), sucursalRoutes);
+app.use('/api/solicitudes-estudios', registrarAuditoria('Resultados clínicos'), solicitudRoutes);
+app.use('/api/estudios', registrarAuditoria('Servicios'), estudioRoutes);
+app.use('/api/servicios', registrarAuditoria('Servicios'), estudioRoutes);
+app.use('/api/inventarios', registrarAuditoria('Inventario'), inventarioRoutes);
 app.use('/api/ventas', ventaRoutes);
+app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false,
+  message: { message: 'Demasiados intentos. Intenta nuevamente en 15 minutos.' } }));
 app.use('/api/auth', authRoutes);
+app.use('/api/pagos', pagoRoutes);
+app.use('/api/reportes', reporteRoutes);
+app.use(errorHandler);
 
 export default app;

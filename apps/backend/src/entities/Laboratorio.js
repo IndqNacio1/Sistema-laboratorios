@@ -50,6 +50,9 @@ export const EstudioPacienteSchema = entity('EstudioPaciente', 'estudios', {
   id, pacienteId: uuid('paciente_id'), servicioId: uuid('servicio_id'), usuarioId: uuid('usuario_id'),
   fecha: { type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' }, resultado: { type: 'text', nullable: true },
   estado: { ...text(20), default: 'pendiente' },
+  rutaPdf: { ...text(100, true), name: 'ruta_pdf' },
+  resultadoSubidoPor: uuid('resultado_subido_por', true),
+  resultadoSubidoAt: { type: 'timestamptz', name: 'resultado_subido_at', nullable: true },
 });
 export const MovimientoInventarioSchema = entity('MovimientoInventario', 'movimientos_inventario', {
   id, productoId: uuid('producto_id'), usuarioId: uuid('usuario_id'), tipo: text(10), cantidad: quantity('cantidad'),

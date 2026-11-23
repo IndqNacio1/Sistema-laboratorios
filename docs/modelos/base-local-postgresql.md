@@ -1,5 +1,8 @@
 # Base local del laboratorio
 
+La instalación actual también aplica 003_resultados_pdf mediante db:migrate.
+Agrega la referencia del resultado PDF, su autor y la fecha de carga.
+
 ## Modelo
 
 La base `laboratorio_db` utiliza el esquema `laboratorio` para las once entidades

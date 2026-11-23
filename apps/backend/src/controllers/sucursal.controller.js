@@ -30,7 +30,10 @@ function saveError(res, error) {
 export async function getSucursales(req, res) {
   if (req.query.estatus && !['activo', 'inactivo'].includes(req.query.estatus)) return res.status(400).json({ message: 'El estado no es valido.' });
   try {
-    res.json(await repository().find({ where: req.query.estatus ? { estatus: req.query.estatus } : {}, order: { nombre: 'ASC', id: 'ASC' } }));
+    res.json(await repository().find({ where: {
+      ...(req.query.estatus ? { estatus: req.query.estatus } : {}),
+      ...(req.user.rol !== 'administrador' ? { id: req.user.sucursalId } : {}),
+    }, order: { nombre: 'ASC', id: 'ASC' } }));
   } catch {
     res.status(500).json({ message: 'Error al obtener sucursales.' });
   }
@@ -38,6 +41,7 @@ export async function getSucursales(req, res) {
 
 export async function getSucursal(req, res) {
   if (!uuid.test(req.params.id)) return res.status(400).json({ message: 'El identificador no es valido.' });
+  if (req.user.rol !== 'administrador' && req.params.id !== req.user.sucursalId) return res.status(403).json({ message: 'No puedes consultar otra sucursal.' });
   try {
     const branch = await repository().findOneBy({ id: req.params.id });
     if (!branch) return res.status(404).json({ message: 'Sucursal no encontrada.' });

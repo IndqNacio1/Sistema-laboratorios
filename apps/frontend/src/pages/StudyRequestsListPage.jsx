@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
-import { getStudyRequests } from '../services/studyRequestService.js';
+import { getStudyRequests, uploadStudyResult, downloadStudyResult } from '../services/studyRequestService.js';
 import { clearSession } from '../services/session.js';
 
 const states = { pendiente: 'Pendiente', en_proceso: 'En proceso', completado: 'Completado', cancelado: 'Cancelado' };
@@ -25,6 +25,55 @@ export default function StudyRequestsListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [needsLogin, setNeedsLogin] = useState(false);
+  const [fileBusy, setFileBusy] = useState(false);
+  const [fileNotice, setFileNotice] = useState('');
+  const fileInput = useRef(null);
+  const selectedStudy = useRef(null);
+
+  async function upload(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file || fileBusy) return;
+    if (file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024) {
+      setFileNotice('Selecciona un PDF de hasta 5 MB.');
+      return;
+    }
+    setFileBusy(true);
+    setFileNotice('');
+    try {
+      const result = await uploadStudyResult(selectedStudy.current, file);
+      setFileNotice(result.notificacion === 'enviado' ? 'Resultado guardado y correo enviado.' : 'Resultado guardado. Notificación sin enviar.');
+      setRevision((value) => value + 1);
+    } catch (failure) {
+      setFileNotice(failure.message);
+      if (failure.status === 401) setNeedsLogin(true);
+    } finally { setFileBusy(false); }
+  }
+
+  async function download(id) {
+    if (fileBusy) return;
+    setFileBusy(true);
+    setFileNotice('');
+    try {
+      const blob = await downloadStudyResult(id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'resultado-' + id + '.pdf';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (failure) {
+      setFileNotice(failure.message);
+      if (failure.status === 401) setNeedsLogin(true);
+    } finally { setFileBusy(false); }
+  }
+
+  const resultColumns = [...columns, { key: 'resultado', label: 'Resultado', render: (_, row) => (
+    <div className="flex flex-wrap gap-2">
+      {['administrador', 'operativo'].includes(data?.usuario.rol) && row.estado !== 'cancelado' && <button type="button" disabled={fileBusy} className="underline disabled:opacity-50" onClick={() => { selectedStudy.current = row.id; fileInput.current.click(); }}>Subir PDF</button>}
+      {row.tieneResultado && <button type="button" disabled={fileBusy} className="underline disabled:opacity-50" onClick={() => download(row.id)}>Descargar PDF</button>}
+    </div>
+  ) }];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,6 +97,8 @@ export default function StudyRequestsListPage() {
   return (
     <AppShell title="Solicitudes de estudios" subtitle="Laboratorio" branchName={data?.usuario.sucursalNombre || 'Sin sesion'}>
       <section className="space-y-4 border-y border-slate-200 bg-white p-4 sm:p-5">
+        <input ref={fileInput} type="file" accept="application/pdf" className="hidden" aria-label="Archivo de resultado" onChange={upload} />
+        {fileNotice && <p role="status" className="rounded bg-slate-50 p-3 text-sm">{fileNotice}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">Solicitudes registradas</h3>
           {data && <div className="flex flex-wrap items-center gap-4 text-sm">
@@ -73,7 +124,7 @@ export default function StudyRequestsListPage() {
           : needsLogin ? <p className="text-sm"><a href="/login" className="underline">Iniciar sesion</a></p>
             : error ? <div role="alert" className="rounded bg-red-50 p-3 text-sm text-red-800"><p>{error}</p><button type="button" className="mt-2 underline" onClick={() => setRevision((value) => value + 1)}>Reintentar</button><a href="/login" className="ml-4 underline">Cambiar cuenta</a></div>
               : data && <>
-                <div className="overflow-x-auto"><div className="min-w-[680px]"><DataTable columns={columns} rows={data.items} emptyMessage="No hay solicitudes que coincidan con la consulta." /></div></div>
+                <div className="overflow-x-auto"><div className="min-w-[680px]"><DataTable columns={resultColumns} rows={data.items} emptyMessage="No hay solicitudes que coincidan con la consulta." /></div></div>
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                   <p role="status">{data.total} solicitudes · Pagina {data.page} de {pages}</p>
                   <div className="flex gap-3">

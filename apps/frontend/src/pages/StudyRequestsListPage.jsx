@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
 import { getStudyRequests, uploadStudyResult, downloadStudyResult } from '../services/studyRequestService.js';
-import { clearSession } from '../services/session.js';
 
 const states = { pendiente: 'Pendiente', en_proceso: 'En proceso', completado: 'Completado', cancelado: 'Cancelado' };
 const date = new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' });
@@ -102,9 +101,7 @@ export default function StudyRequestsListPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">Solicitudes registradas</h3>
           {data && <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span>{data.usuario.nombre}</span>
             {['administrador', 'recepcion', 'operativo'].includes(data.usuario.rol) && <a href="/solicitudes-estudios" className="rounded bg-slate-900 px-3 py-2 text-white">Nueva solicitud</a>}
-            <button type="button" className="underline" onClick={() => { clearSession(); window.location.assign('/login'); }}>Cerrar sesion</button>
           </div>}
         </div>
         <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); setFilters((value) => ({ ...value, search: search.trim(), page: 1 })); }}>

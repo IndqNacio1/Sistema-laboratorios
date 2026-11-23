@@ -1,5 +1,6 @@
 import { requestJson } from './apiClient.js';
 import { setSessionToken } from './session.js';
+import { canAccessRoute, getHomePath } from '../routes/appRoutes.js';
 
 export async function login(correo, password) {
   const data = await requestJson('/auth/login', { method: 'POST', body: { correo: correo.trim(), password },
@@ -14,7 +15,8 @@ export async function getCurrentUser(options) {
   return user;
 }
 
-export function getLoginDestination(search = '') {
+export function getLoginDestination(search = '', role) {
   const next = new URLSearchParams(search).get('next');
+  if (role) return canAccessRoute(role, next) ? next : getHomePath(role);
   return ['/crear-cuenta', '/usuarios', '/dashboard', '/inventario', '/solicitudes-estudios', '/solicitudes-estudios/listado'].includes(next) ? next : '/solicitudes-estudios/listado';
 }

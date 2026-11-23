@@ -3,10 +3,13 @@ import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
 import ServiceDialog from '../components/ServiceDialog.jsx';
 import { getService, getServices, saveService } from '../services/servicesService.js';
+import { useSession } from '../context/SessionContext.jsx';
 
 const money = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function ServicesPage() {
+  const { user } = useSession();
+  const canEdit = user.rol === 'administrador';
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -75,7 +78,7 @@ export default function ServicesPage() {
     { key: 'descripcion', label: 'Descripcion', render: (value) => <span className="block max-w-sm break-words">{value || 'Sin descripcion'}</span> },
     { key: 'precio', label: 'Costo', render: (value) => <span className="whitespace-nowrap tabular-nums">{money.format(value)}</span> },
     { key: 'estatus', label: 'Estado', render: (value) => <span className={`rounded px-2 py-1 text-xs ${value === 'activo' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{value === 'activo' ? 'Activo' : 'Inactivo'}</span> },
-    { key: 'acciones', label: 'Acciones', render: (value, service) => <button type="button" disabled={opening} onClick={() => edit(service)} aria-label={`Editar ${service.nombre}`} className="text-sm font-medium text-slate-700 underline disabled:opacity-50">Editar</button> },
+    ...(canEdit ? [{ key: 'acciones', label: 'Acciones', render: (value, service) => <button type="button" disabled={opening} onClick={() => edit(service)} aria-label={`Editar ${service.nombre}`} className="text-sm font-medium text-slate-700 underline disabled:opacity-50">Editar</button> }] : []),
   ];
 
   return (
@@ -85,7 +88,7 @@ export default function ServicesPage() {
           <h3 className="text-base font-semibold">Servicios del laboratorio</h3>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={loading || opening} onClick={() => setRevision((value) => value + 1)} className="rounded border border-slate-300 px-3 py-2 text-sm disabled:opacity-50">Actualizar</button>
-            <button type="button" disabled={loading || !!loadError || opening} onClick={() => { setDialog({}); setSaveError(''); setSuccess(''); setActionError(''); }} className="rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50">Nuevo servicio</button>
+            {canEdit && <button type="button" disabled={loading || !!loadError || opening} onClick={() => { setDialog({}); setSaveError(''); setSuccess(''); setActionError(''); }} className="rounded bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50">Nuevo servicio</button>}
           </div>
         </div>
         {success && <p role="status" className="mt-4 rounded bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}

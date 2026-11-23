@@ -1,42 +1,27 @@
+export const roleNames = {
+  administrador: 'Administrador', supervisor: 'Supervisor', operativo: 'Operativo', recepcion: 'Recepción',
+};
+const allRoles = Object.keys(roleNames);
+
 export const appRoutes = [
-  {
-    label: 'Dashboard',
-    path: '/dashboard',
-    module: 'Administracion',
-  },
-  {
-    label: 'Usuarios',
-    path: '/usuarios',
-    module: 'Administracion',
-  },
-  {
-    label: 'Pacientes',
-    path: '/pacientes',
-    module: 'Recepcion',
-  },
-  {
-    label: 'Sucursales',
-    path: '/sucursales',
-    module: 'Administracion',
-  },
-  {
-    label: 'Servicios',
-    path: '/servicios',
-    module: 'Laboratorio',
-  },
-  {
-    label: 'Solicitudes',
-    path: '/solicitudes-estudios/listado',
-    module: 'Recepcion',
-  },
-  {
-    label: 'Punto de venta',
-    path: '/punto-venta',
-    module: 'Finanzas',
-  },
-  {
-    label: 'Inventario',
-    path: '/inventario',
-    module: 'Almacen',
-  },
+  { label: 'Resumen', path: '/dashboard', module: 'Inicio', roles: allRoles },
+  { label: 'Pacientes', path: '/pacientes', module: 'Atención y laboratorio', roles: allRoles },
+  { label: 'Solicitudes', path: '/solicitudes-estudios/listado', module: 'Atención y laboratorio', roles: allRoles, aliases: ['/solicitudes-estudios'] },
+  { label: 'Servicios', path: '/servicios', module: 'Atención y laboratorio', roles: allRoles, aliases: ['/estudios'] },
+  { label: 'Inventario', path: '/inventario', module: 'Almacén', roles: ['administrador', 'supervisor', 'operativo'] },
+  { label: 'Usuarios', path: '/usuarios', module: 'Administración', roles: ['administrador', 'supervisor'] },
+  { label: 'Sucursales', path: '/sucursales', module: 'Administración', roles: ['administrador'] },
 ];
+
+export function canAccessRoute(role, path) {
+  if (path === '/crear-cuenta') return role === 'administrador';
+  if (path === '/solicitudes-estudios') return ['administrador', 'operativo', 'recepcion'].includes(role);
+  const route = appRoutes.find((item) => item.path === path || item.aliases?.includes(path));
+  return route?.roles.includes(role) || false;
+}
+
+export function getHomePath(role) {
+  if (role === 'recepcion') return '/pacientes';
+  if (role === 'operativo') return '/solicitudes-estudios/listado';
+  return '/dashboard';
+}

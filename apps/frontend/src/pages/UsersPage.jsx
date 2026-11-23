@@ -7,6 +7,7 @@ import { getUsers, getRegistrationOptions, updateUser } from '../services/usersS
 import { getCurrentUser } from '../services/authService.js';
 import UserEditDialog from '../components/UserEditDialog.jsx';
 import { clearSession } from '../services/session.js';
+import { getHomePath } from '../routes/appRoutes.js';
 
 const roleLabel = (role) => userRoles.find((item) => item.value === role)?.label || role;
 const columns = [
@@ -85,10 +86,7 @@ export default function UsersPage() {
           window.location.assign('/login?next=%2Fusuarios');
         } else {
           const session = await getCurrentUser();
-          setCurrent(session);
-          setUsers([]);
-          if (!['administrador', 'supervisor'].includes(session.rol)) window.location.assign('/solicitudes-estudios/listado');
-          else setRevision((value) => value + 1);
+          window.location.assign(getHomePath(session.rol));
         }
       }
     } catch (failure) {

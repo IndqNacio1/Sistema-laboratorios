@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { getLoginDestination, login } from '../services/authService.js';
+import { getCurrentUser, getLoginDestination, login } from '../services/authService.js';
 
 export default function LoginPage() {
   const [correo, setCorreo] = useState('');
@@ -16,7 +16,8 @@ export default function LoginPage() {
     setError('');
     try {
       await login(correo, password);
-      window.location.assign(getLoginDestination(window.location.search));
+      const user = await getCurrentUser();
+      window.location.assign(getLoginDestination(window.location.search, user.rol));
     } catch (failure) {
       setError(failure.message);
       busy.current = false;
@@ -28,7 +29,7 @@ export default function LoginPage() {
       <section className="w-full max-w-sm rounded border border-slate-200 bg-white p-6 shadow-sm">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Sistema de laboratorios</p>
         <h1 className="text-xl font-semibold text-slate-900">Iniciar sesion</h1>
-        <p className="mt-2 text-sm text-slate-600">Ingresa con tu cuenta para consultar y registrar solicitudes de estudios.</p>
+        <p className="mt-2 text-sm text-slate-600">Ingresa con la cuenta asignada por tu laboratorio.</p>
         <form onSubmit={submit} className="mt-5 space-y-4">
           <fieldset disabled={saving} className="space-y-4">
             <label className="block text-sm">Correo<input autoFocus required type="email" maxLength={100} autoComplete="username" value={correo} onChange={(event) => { setCorreo(event.target.value); setError(''); }} className="mt-1 w-full rounded border border-slate-300 px-3 py-2" /></label>

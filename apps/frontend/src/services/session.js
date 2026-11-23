@@ -7,4 +7,5 @@ export function setSessionToken(token) {
 }
 export function clearSession() {
   if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(key);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('laboratorio-session-cleared'));
 }

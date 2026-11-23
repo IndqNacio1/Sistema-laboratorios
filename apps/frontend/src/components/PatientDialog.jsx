@@ -54,7 +54,7 @@ export default function PatientDialog({ mode, patient, branches, saving, error, 
             ))}
           </dl>
           <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={onEdit} className="rounded bg-slate-900 px-4 py-2 text-sm text-white">Editar paciente</button>
+            {onEdit && <button type="button" onClick={onEdit} className="rounded bg-slate-900 px-4 py-2 text-sm text-white">Editar paciente</button>}
             <button type="button" onClick={onClose} className="rounded border border-slate-300 px-4 py-2 text-sm">Cerrar</button>
           </div>
         </>

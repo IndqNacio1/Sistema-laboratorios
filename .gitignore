@@ -27,4 +27,6 @@ temp/
 
 *.sqlite
 *.db
+apps/backend/uploads/
+release/
 

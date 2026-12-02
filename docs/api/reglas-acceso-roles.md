@@ -70,7 +70,28 @@ Este documento define las reglas iniciales de acceso por rol para las pantallas 
 ## Pendientes
 
 - Definir permisos finales por endpoint.
-- Definir middleware de autenticacion.
-- Definir middleware de autorizacion por rol.
+- Completar las pantallas de cobros y reportes para las API integradas.
 - Definir reglas especificas para sucursales.
 - Validar permisos contra los wireframes finales.
+
+## Navegacion por rol implementada
+
+La sesion se consulta en /api/auth/me antes de abrir pantallas protegidas.
+Administracion y supervision entran al resumen; operativo al listado de
+solicitudes; recepcion a pacientes. Un destino de regreso al login solo se
+acepta cuando corresponde a un modulo disponible para ese rol.
+
+El menu muestra los modulos disponibles segun el perfil y destaca la ruta
+actual. Usuarios solo aparece para administracion y supervision; sucursales
+para administracion; inventario para administracion, supervision y operativo.
+La entrada por URL tambien verifica el rol antes de cargar la pantalla.
+Los permisos se comprueban de nuevo en la API.
+
+Operativo consulta pacientes sin botones de alta o edicion. Solo
+administracion ve las acciones de edicion de servicios. El encabezado
+comparte identidad, rol, sucursal y cierre de sesion con componentes MUI.
+El cierre o una respuesta 401 retiran la sesion y el contenido protegido.
+
+Verificacion del 23 de noviembre: 102 pruebas automatizadas aprobadas,
+compilacion correcta y navegacion real de los cuatro perfiles, incluida
+entrada por URL, consulta/edicion, cuenta inactiva y cierre de sesion.

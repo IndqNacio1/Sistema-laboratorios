@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="UTF-8"><title>Configurar laboratorio</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#0f172a;font:15px system-ui,sans-serif}
+main{max-width:720px;margin:40px auto;padding:30px;border:1px solid #e2e8f0;border-radius:14px;background:white}
+h1{margin:0 0 8px;font-size:24px}p{color:#475569;line-height:1.5}.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-size:14px}input{display:block;margin-top:7px;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px}
+.wide{grid-column:1/-1}button{border:1px solid #cbd5e1;border-radius:7px;padding:11px 15px;background:white;cursor:pointer}
+button[type=submit]{background:#0369a1;color:white;border-color:#0369a1}button:disabled{opacity:.6}
+.actions{display:flex;gap:12px;margin-top:22px}.check{display:flex;gap:10px;align-items:center}.check input{width:auto;margin:0}
+#error{color:#991b1b;white-space:pre-wrap}fieldset{padding:0;border:0;margin:18px 0}legend{font-weight:600;margin-bottom:15px}
+</style></head><body><main>
+<h1>Conectar laboratorio</h1><p>Configura el servidor que almacena la información del laboratorio.</p>
+<p id="error" role="alert"></p>
+<form id="setup"><fieldset id="fields"><legend>PostgreSQL</legend><div class="fields">
+<label>Servidor<input name="DB_HOST" required value="localhost"></label>
+<label>Puerto<input name="DB_PORT" required type="number" min="1" max="65535" value="5432"></label>
+<label>Base de datos<input name="DB_NAME" required value="laboratorio_db"></label>
+<label>Usuario<input name="DB_USER" required value="postgres" autocomplete="username"></label>
+<label class="wide">Contraseña del servidor<input name="DB_PASSWORD" type="password" autocomplete="current-password"></label>
+<label class="wide check"><input name="mongoEnabled" type="checkbox">Conectar MongoDB para auditoría</label>
+<label class="wide" id="mongo-field" hidden>Conexión de MongoDB<input name="MONGO_URI" type="password" autocomplete="off"></label>
+</div></fieldset>
+<details><summary>Administrador inicial para una base nueva</summary><p>Completa estos datos si todavía no hay una cuenta administradora.</p><div class="fields">
+<label>Correo del administrador<input name="adminEmail" type="email" autocomplete="off"></label>
+<label>Contraseña inicial<input name="adminPassword" type="password" minlength="8" autocomplete="new-password"></label>
+</div></details>
+<div class="actions"><button id="save" type="submit">Guardar y abrir</button><button type="button" id="folder">Abrir carpeta de configuración</button></div>
+<p id="status" role="status"></p>
+</form></main><script src="setup.js"></script></body></html>

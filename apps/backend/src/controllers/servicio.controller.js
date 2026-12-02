@@ -1,5 +1,6 @@
 import { AppDataSource } from '../config/db.js';
 import { ServicioSchema } from '../entities/Laboratorio.js';
+import { pagination, searchTerm, listResponse } from '../utils/pagination.js';
 
 const repository = () => AppDataSource.getRepository(ServicioSchema);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,11 +30,14 @@ function parseService(body, current = {}) {
 export async function getServicios(req, res) {
   if (req.query.estatus && !['activo', 'inactivo'].includes(req.query.estatus)) return res.status(400).json({ message: 'El estado no es valido.' });
   try {
-    res.json(await repository().find({
-      where: req.query.estatus ? { estatus: req.query.estatus } : {}, order: { nombre: 'ASC', id: 'ASC' },
-    }));
-  } catch {
-    res.status(500).json({ message: 'Error al obtener servicios.' });
+    const paging = pagination(req.query), search = searchTerm(req.query);
+    const query = repository().createQueryBuilder('servicio');
+    if (req.query.estatus) query.andWhere('servicio.estatus = :estatus', { estatus: req.query.estatus });
+    if (search) query.andWhere("strpos(lower(concat_ws(' ', servicio.nombre, servicio.descripcion)), lower(:search)) > 0", { search });
+    query.orderBy('servicio.nombre', 'ASC').addOrderBy('servicio.id', 'ASC');
+    await listResponse(res, query, paging);
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.status ? error.message : 'Error al obtener servicios.' });
   }
 }
 

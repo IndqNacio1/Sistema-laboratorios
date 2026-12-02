@@ -33,6 +33,8 @@ Ejecutar `npm run desktop:dev` para abrir el programa o `npm run desktop:dist` p
 
 ## Documentacion
 
+- [Actualización del backend de Cristhian — PR 9](docs/api/integracion-pr9-actualizacion-2026-12-02.md)
+
 - [Reportes, bitácora y cuentas financieras](docs/api/reportes-bitacora-cuentas.md)
 
 - [Arquitectura frontend/backend](docs/arquitectura/arquitectura-frontend-backend.md)

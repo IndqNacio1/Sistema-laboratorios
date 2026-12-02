@@ -34,7 +34,16 @@ export async function obtenerResumenGeneral(req, res, next) {
       JOIN laboratorio.pacientes c ON c.id = e.paciente_id WHERE p.estado = 'pagado'
       AND ($1::uuid IS NULL OR c.sucursal_id = $1) AND ($2::date IS NULL OR p.fecha >= $2::date)
       AND ($3::date IS NULL OR p.fecha < $3::date + INTERVAL '1 day')`, [branch, desde, hasta]);
-    res.json({ fecha_generacion: new Date(), filtros: { desde, hasta, sucursalId: branch }, estadisticas: { ...data, ...payments } });
+    const [patients] = await AppDataSource.query(`SELECT count(*)::int AS total_pacientes FROM laboratorio.pacientes
+      WHERE ($1::uuid IS NULL OR sucursal_id = $1) AND ($2::date IS NULL OR created_at >= $2::date)
+      AND ($3::date IS NULL OR created_at < $3::date + INTERVAL '1 day')`, [branch, desde, hasta]);
+    let stock = { alertas_stock_bajo: null }, supplies = [];
+    if (req.user.rol === 'administrador') {
+      [stock] = await AppDataSource.query("SELECT count(*)::int AS alertas_stock_bajo FROM laboratorio.productos WHERE estatus = 'activo' AND stock <= stock_minimo");
+      supplies = await AppDataSource.query("SELECT id, nombre, stock::text, stock_minimo::text FROM laboratorio.productos WHERE estatus = 'activo' AND stock <= stock_minimo ORDER BY nombre, id LIMIT 20");
+    }
+    res.json({ fecha_generacion: new Date(), filtros: { desde, hasta, sucursalId: branch },
+      estadisticas: { ...data, ...payments, ...patients, ...stock }, insumos_por_resurtir: supplies });
   } catch (error) { next(error); }
 }
 

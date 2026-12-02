@@ -1,6 +1,7 @@
 import { AppDataSource } from '../config/db.js';
 import { PacienteSchema } from '../entities/Paciente.js';
 import { SucursalSchema } from '../entities/Laboratorio.js';
+import { pagination, searchTerm, listResponse } from '../utils/pagination.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const matrizId = '00000000-0000-4000-8000-000000000001';
@@ -52,13 +53,15 @@ export async function getPacientes(req, res) {
     const { sucursalId, estatus } = req.query;
     if (sucursalId && (typeof sucursalId !== 'string' || !uuid.test(sucursalId))) return res.status(400).json({ message: 'La sucursal no es valida.' });
     if (estatus && !['activo', 'inactivo'].includes(estatus)) return res.status(400).json({ message: 'El estado no es valido.' });
-    const pacientes = await repository().find({
-      where: { ...(sucursalId ? { sucursalId } : {}), ...(estatus ? { estatus } : {}) },
-      order: { apellidos: 'ASC', nombre: 'ASC', id: 'ASC' },
-    });
-    res.json(pacientes);
-  } catch {
-    res.status(500).json({ message: 'Error al obtener pacientes.' });
+    const paging = pagination(req.query), search = searchTerm(req.query);
+    const query = repository().createQueryBuilder('paciente');
+    if (sucursalId) query.andWhere('paciente.sucursalId = :sucursalId', { sucursalId });
+    if (estatus) query.andWhere('paciente.estatus = :estatus', { estatus });
+    if (search) query.andWhere("strpos(lower(concat_ws(' ', paciente.nombre, paciente.apellidos, paciente.correo, paciente.telefono)), lower(:search)) > 0", { search });
+    query.orderBy('paciente.apellidos', 'ASC').addOrderBy('paciente.nombre', 'ASC').addOrderBy('paciente.id', 'ASC');
+    await listResponse(res, query, paging);
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.status ? error.message : 'Error al obtener pacientes.' });
   }
 }
 

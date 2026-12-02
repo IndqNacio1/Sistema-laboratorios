@@ -1,13 +1,22 @@
 import { AppDataSource } from '../config/db.js';
 import { InventarioSchema } from '../entities/Inventario.js';
+import { pagination, searchTerm, listResponse } from '../utils/pagination.js';
+import { badRequest } from '../utils/queryFilters.js';
 
 export const getInventario = async (req, res) => {
     try {
         const inventarioRepository = AppDataSource.getRepository(InventarioSchema);
-        const articulos = await inventarioRepository.find();
-        res.json(articulos);
+        const paging = pagination(req.query), search = searchTerm(req.query);
+        if (req.query.estatus && !['activo', 'inactivo'].includes(req.query.estatus)) throw badRequest('El estado no es válido.');
+        if (req.query.stockBajo !== undefined && !['true', 'false'].includes(req.query.stockBajo)) throw badRequest('El filtro de stock no es válido.');
+        const query = inventarioRepository.createQueryBuilder('producto');
+        if (search) query.andWhere("strpos(lower(concat_ws(' ', producto.articulo, producto.clave, producto.codigoBarras)), lower(:search)) > 0", { search });
+        if (req.query.estatus) query.andWhere('producto.estatus = :estatus', { estatus: req.query.estatus });
+        if (req.query.stockBajo === 'true') query.andWhere('producto.cantidad <= producto.stockMinimo');
+        query.orderBy('producto.articulo', 'ASC').addOrderBy('producto.id', 'ASC');
+        await listResponse(res, query, paging);
     } catch (error) {
-        res.status(500).json({ message: "Error al obtener el inventario" });
+        res.status(error.status || 500).json({ message: error.status ? error.message : 'Error al obtener el inventario' });
     }
 };
 

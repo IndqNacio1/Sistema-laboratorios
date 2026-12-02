@@ -19,8 +19,14 @@ import rateLimit from 'express-rate-limit';
 const app = express();
 
 // Middlewares
-app.use(cors());
-app.use(express.json());
+app.use(cors((req, callback) => {
+  const origins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:4200').split(',').map((value) => value.trim());
+  const origin = req.get('origin');
+  const sameOrigin = origin === req.protocol + '://' + req.get('host');
+  if (origin && !sameOrigin && !origins.includes(origin)) return callback(Object.assign(new Error('Origen no autorizado.'), { status: 403 }));
+  callback(null, { origin: origin || false, methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization'] });
+}));
+app.use(express.json({ limit: '1mb' }));
 
 // Ruta de prueba
 app.get('/api/health', async (req, res) => {
@@ -41,7 +47,7 @@ app.use('/api/inventarios', registrarAuditoria('Inventario'), inventarioRoutes);
 app.use('/api/ventas', ventaRoutes);
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false,
   message: { message: 'Demasiados intentos. Intenta nuevamente en 15 minutos.' } }));
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', registrarAuditoria('Sesiones'), authRoutes);
 app.use('/api/pagos', registrarAuditoria('Cobros'), pagoRoutes);
 app.use('/api/cuentas', registrarAuditoria('Cuentas financieras'), cuentaRoutes);
 app.use('/api/reportes', reporteRoutes);

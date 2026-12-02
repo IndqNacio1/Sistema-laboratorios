@@ -8,6 +8,7 @@ export const registrarAuditoria = (modulo) => {
       const esReporte = req.method === "GET" && modulo === "Reportes Financieros";
 
       if (res.statusCode >= 200 && res.statusCode < 300 && (esEscritura || esReporte)) {
+        const actor = req.usuario || req.user;
         const detallesLimpios = req.body ? { ...req.body } : {};
         if (detallesLimpios.password) {
           detallesLimpios.password = "[PROTEGIDO]";
@@ -17,7 +18,9 @@ export const registrarAuditoria = (modulo) => {
           accion: req.method,
           modulo,
           detalles: {
-            usuario_id: req.user?.id || null,
+            usuario_id: actor?.id || null,
+            usuario_correo: actor?.correo || null,
+            usuario_rol: actor?.rol || null,
             ruta: req.originalUrl,
             payload: detallesLimpios,
           },

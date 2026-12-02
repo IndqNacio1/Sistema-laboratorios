@@ -1,20 +1,33 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage'; // Asegúrate de que el nombre coincida
+import DashboardPage from './pages/DashboardPage';
+import UsersPage from './pages/UsersPage';
+import PacientesPage from './pages/PacientesPage';
+import EstudiosPage from './pages/EstudiosPage';
+import PuntoVentaPage from './pages/PuntoVentaPage';
+import InventarioPage from './pages/InventarioPage';
+import { estaAutenticado } from './services/auth.service.js';
+
+function RutaProtegida({ children }) {
+  if (!estaAutenticado()) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Ruta para el inicio de sesión */}
         <Route path="/login" element={<LoginPage />} />
-        
-        {/* Ruta para el panel principal */}
-        <Route path="/dashboard" element={<DashboardPage />} />
-        
-        {/* Si alguien entra a la raíz ("/") o a una ruta que no existe, lo mandamos al login */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="/dashboard" element={<RutaProtegida><DashboardPage /></RutaProtegida>} />
+        <Route path="/usuarios" element={<RutaProtegida><UsersPage /></RutaProtegida>} />
+        <Route path="/pacientes" element={<RutaProtegida><PacientesPage /></RutaProtegida>} />
+        <Route path="/estudios" element={<RutaProtegida><EstudiosPage /></RutaProtegida>} />
+        <Route path="/punto-venta" element={<RutaProtegida><PuntoVentaPage /></RutaProtegida>} />
+        <Route path="/inventario" element={<RutaProtegida><InventarioPage /></RutaProtegida>} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );

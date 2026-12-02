@@ -1,29 +1,29 @@
-import { ILike } from 'typeorm';
-import { AppDataSource } from '../config/db.js';
-import { PacienteSchema } from '../entities/Paciente.js';
+import { ILike } from "typeorm";
+import { AppDataSource } from "../config/db.js";
+import { PacienteSchema } from "../entities/Paciente.js";
+import { aplicarFiltroSucursal, resolverSucursalEscritura } from "../utils/sucursalScope.js";
+import { obtenerPaginacion } from "../middlewares/validacion.middleware.js";
 
 export const getPacientes = async (req, res, next) => {
   try {
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.max(1, parseInt(req.query.limit, 10) || 10);
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = obtenerPaginacion(req.query);
     const search = req.query.search?.trim();
-
-    const pacienteRepository = AppDataSource.getRepository(PacienteSchema);
+    const baseScope = aplicarFiltroSucursal(req, {});
 
     const where = search
       ? [
-          { nombre: ILike(`%${search}%`) },
-          { apellidos: ILike(`%${search}%`) },
-          { telefono: ILike(`%${search}%`) },
+          { ...baseScope, nombre: ILike(`%${search}%`) },
+          { ...baseScope, apellidos: ILike(`%${search}%`) },
+          { ...baseScope, telefono: ILike(`%${search}%`) },
         ]
-      : {};
+      : baseScope;
 
+    const pacienteRepository = AppDataSource.getRepository(PacienteSchema);
     const [pacientes, total] = await pacienteRepository.findAndCount({
       where,
       skip,
       take: limit,
-      order: { created_at: 'DESC' },
+      order: { created_at: "DESC" },
     });
 
     res.status(200).json({
@@ -45,11 +45,12 @@ export const getPacientes = async (req, res, next) => {
 export const getPacienteById = async (req, res, next) => {
   try {
     const { id } = req.params;
+    const where = aplicarFiltroSucursal(req, { id });
     const pacienteRepository = AppDataSource.getRepository(PacienteSchema);
-    const paciente = await pacienteRepository.findOneBy({ id });
+    const paciente = await pacienteRepository.findOne({ where });
 
     if (!paciente) {
-      return res.status(404).json({ error: 'Paciente no encontrado.' });
+      return res.status(404).json({ success: false, error: "Paciente no encontrado." });
     }
 
     res.status(200).json({ success: true, data: paciente });
@@ -64,7 +65,8 @@ export const createPaciente = async (req, res, next) => {
 
     if (!nombre?.trim() || !apellidos?.trim()) {
       return res.status(400).json({
-        error: 'Los campos nombre y apellidos son obligatorios.',
+        success: false,
+        error: "Los campos nombre y apellidos son obligatorios.",
       });
     }
 
@@ -74,6 +76,7 @@ export const createPaciente = async (req, res, next) => {
       apellidos: apellidos.trim(),
       fecha_nacimiento: fecha_nacimiento || null,
       telefono: telefono?.trim() || null,
+      sucursal_id: resolverSucursalEscritura(req),
     });
 
     const resultado = await pacienteRepository.save(nuevoPaciente);
@@ -86,13 +89,14 @@ export const createPaciente = async (req, res, next) => {
 export const updatePaciente = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { nombre, apellidos, telefono } = req.body;
+    const { nombre, apellidos, fecha_nacimiento, telefono } = req.body;
+    const where = aplicarFiltroSucursal(req, { id });
 
     const pacienteRepository = AppDataSource.getRepository(PacienteSchema);
-    const paciente = await pacienteRepository.findOneBy({ id });
+    const paciente = await pacienteRepository.findOne({ where });
 
     if (!paciente) {
-      return res.status(404).json({ error: 'Paciente no encontrado.' });
+      return res.status(404).json({ success: false, error: "Paciente no encontrado." });
     }
 
     if (fecha_nacimiento !== undefined) paciente.fecha_nacimiento = fecha_nacimiento || null;
@@ -102,7 +106,8 @@ export const updatePaciente = async (req, res, next) => {
 
     const actualizado = await pacienteRepository.save(paciente);
     res.status(200).json({
-      mensaje: 'Paciente actualizado con éxito',
+      success: true,
+      mensaje: "Paciente actualizado con éxito",
       data: actualizado,
     });
   } catch (error) {

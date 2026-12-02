@@ -59,7 +59,7 @@ export const obtenerResumenGeneral = async (req, res, next) => {
 
 export const obtenerBitacoraAuditoria = async (req, res, next) => {
   try {
-    const registros = await Bitacora.find().sort({ createdAt: -1 }).limit(20);
+    const registros = await Bitacora.find().sort({ fecha: -1 }).limit(20);
     res.status(200).json({ success: true, total: registros.length, data: registros });
   } catch (error) {
     next(error);

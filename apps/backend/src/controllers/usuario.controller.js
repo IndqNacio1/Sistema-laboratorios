@@ -3,13 +3,13 @@ import { UsuarioSchema } from "../entities/Usuario.js";
 import bcrypt from "bcryptjs";
 
 const ROLES_PERMITIDOS = ["admin", "administrador", "quimico", "recepcionista"];
-const CAMPOS_SEGUROS = ["id", "nombre", "correo", "rol", "activo", "created_at", "updated_at"];
+const CAMPOS_SEGUROS = ["id", "nombre", "correo", "rol", "activo", "sucursal_id", "created_at", "updated_at"];
 
 const esCorreoValido = (correo) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 
 export const createUsuario = async (req, res) => {
     try {
-        const { nombre, correo, password, rol } = req.body;
+        const { nombre, correo, password, rol, sucursal_id } = req.body;
 
         if (!nombre || !correo || !password) {
             return res.status(400).json({ error: "Nombre, correo y contraseña son obligatorios." });
@@ -43,7 +43,9 @@ export const createUsuario = async (req, res) => {
             correo: correoLimpio,
             password: passwordEncriptada,
             rol: rolNormalizado,
-            activo: true
+            activo: true,
+            sucursal_id: sucursal_id || null,
+            sucursal_id: sucursal_id || null
         });
 
         const resultado = await usuarioRepository.save(nuevoUsuario);
@@ -96,7 +98,7 @@ export const getUsuarioById = async (req, res) => {
 export const updateUsuario = async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, correo, password, rol, activo } = req.body;
+        const { nombre, correo, password, rol, activo, sucursal_id } = req.body;
 
         const usuarioRepository = AppDataSource.getRepository(UsuarioSchema);
         const usuario = await usuarioRepository.findOne({ where: { id } });
@@ -125,6 +127,14 @@ export const updateUsuario = async (req, res) => {
                 return res.status(400).json({ error: "Rol no válido." });
             }
             usuario.rol = rolNormalizado;
+        }
+
+        if (sucursal_id !== undefined) {
+            usuario.sucursal_id = sucursal_id || null;
+        }
+
+        if (sucursal_id !== undefined) {
+            usuario.sucursal_id = sucursal_id || null;
         }
 
         if (typeof activo === "boolean") {

@@ -26,6 +26,7 @@ export const PacienteSchema = new EntitySchema({
       length: 20,
       nullable: true,
     },
+    sucursal_id: { type: "uuid", nullable: true },
     created_at: {
       type: "timestamp",
       createDate: true,

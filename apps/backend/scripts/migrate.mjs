@@ -35,6 +35,11 @@ try {
     console.log('Soporte de resultados PDF instalado.');
   }
   const env = dotenv.parse(await readFile(envFile, 'utf8'));
+  const sessionVersion = await client.query("SELECT version FROM laboratorio.schema_migrations WHERE version = '004_sesiones_revocadas'");
+  if (!sessionVersion.rowCount) {
+    await client.query(await readFile(new URL('../database/004_sesiones_revocadas.sql', import.meta.url), 'utf8'));
+    console.log('Revocación persistente de sesiones instalada.');
+  }
   if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {
     await appendFile(envFile, `\nJWT_SECRET=${randomBytes(48).toString('hex')}\n`);
     console.log('Se configuro JWT_SECRET en el archivo local ignorado por Git.');

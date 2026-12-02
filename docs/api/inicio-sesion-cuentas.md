@@ -24,6 +24,7 @@ por el responsable del entorno; no existe alta publica de administradores.
 | --- | --- | --- |
 | POST | /api/auth/login | Publico. Recibe correo y password; devuelve mensaje y JWT de dos horas. |
 | GET | /api/auth/me | JWT. Devuelve id, nombre, apellidos, correo, rol, sucursalId y sucursalNombre. |
+| POST | /api/auth/logout | JWT. Revoca el token actual en PostgreSQL; otros inicios de sesión continúan activos. |
 | GET | /api/usuarios/opciones-registro | Administrador. Devuelve sucursales activas/vigentes y roles. |
 | POST | /api/usuarios | Administrador. Recibe nombre, apellidos, correo, password, rol y sucursalId; devuelve cuenta sin hash, estado activo y respuesta 201. |
 | GET | /api/usuarios | Administrador: todas las cuentas. Supervisor: su sucursal. Otros roles: 403. |
@@ -44,9 +45,11 @@ no el correo. Cuenta inactiva o sucursal inactiva/vencida devuelve 403 al
 ingresar con credenciales correctas. El JWT conserva HS256 y se valida
 contra la cuenta actual; no se confia en el rol guardado en el token.
 
-El frontend guarda solo el JWT en sessionStorage y lo elimina al cerrar
-sesion o recibir 401. Cerrar sesion es local: no hay revocacion del token
-en el servidor ni recuperacion automatica de contrasena.
+El frontend guarda solo el JWT en sessionStorage y lo elimina al recibir 401.
+El botón principal de cerrar sesión solicita primero su revocación en el servidor.
+La tabla se instala con `004_sesiones_revocadas.sql`. Si falla la conexión,
+se muestra el error y se permite reintentar. El cambio local de cuenta o el cierre
+de la ventana no revoca todos los tokens del usuario. No hay recuperación automática de contraseña.
 
 ## Comprobacion
 
@@ -60,6 +63,6 @@ Se revisaron escritorio y movil; los datos temporales se retiraron.
 
 ## Alcance pendiente
 
-Completar proteccion de los otros modulos, recuperacion de contrasena,
-revocacion de sesiones y controles operativos antes de publicacion.
+Completar recuperación de contraseña y controles operativos antes de publicación.
+La revocación del token actual se incorporó en la actualización del PR 9 del 2 de diciembre.
 No se crearon commits ni se hizo push de este avance.

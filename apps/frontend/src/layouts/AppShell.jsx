@@ -1,18 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Avatar, Button, Chip } from '@mui/material';
 import { appRoutes, roleNames } from '../routes/appRoutes.js';
 import { useSession } from '../context/SessionContext.jsx';
-import { clearSession } from '../services/session.js';
+import { logout as closeSession } from '../services/authService.js';
 
 export default function AppShell({ children, title = 'Resumen operativo', subtitle = 'Laboratorio' }) {
   const { user } = useSession();
+  const [closing, setClosing] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   const routes = appRoutes.filter((route) => route.roles.includes(user?.rol));
   const groups = [...new Set(routes.map((route) => route.module))];
   const role = roleNames[user?.rol] || 'Cuenta';
   const fullName = [user?.nombre, user?.apellidos].filter(Boolean).join(' ');
   const path = window.location.pathname;
   const active = (route) => route.path === path || route.aliases?.includes(path);
-  const logout = () => { clearSession(); window.location.assign('/login'); };
+  const logout = async () => {
+    if (closing) return;
+    setClosing(true); setLogoutError('');
+    try { await closeSession(); window.location.assign('/login'); }
+    catch (error) { setLogoutError(error.message); setClosing(false); }
+  };
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <a href="#contenido" className="sr-only z-50 rounded bg-white p-3 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Ir al contenido</a>
@@ -40,14 +47,14 @@ export default function AppShell({ children, title = 'Resumen operativo', subtit
               <Avatar sx={{ bgcolor: '#e0f2fe', color: '#075985', width: 38, height: 38, fontSize: 15 }}>{user?.nombre?.slice(0, 1).toUpperCase()}</Avatar>
               <div className="max-w-xs"><p className="truncate text-sm font-semibold">{fullName}</p><p className="truncate text-xs text-slate-500">{user?.sucursalNombre}</p></div>
               <Chip label={role} size="small" variant="outlined" sx={{ borderColor: '#cbd5e1', color: '#334155' }} />
-              <Button onClick={logout} variant="outlined" size="small">Cerrar sesión</Button>
+              <Button disabled={closing} onClick={logout} variant="outlined" size="small">{closing ? 'Cerrando...' : 'Cerrar sesión'}</Button>
             </div>
           </div>
         </header>
         <nav aria-label="Navegación principal" className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
           {routes.map((route) => <a key={route.path} href={route.path} aria-current={active(route) ? 'page' : undefined} className={`shrink-0 rounded-lg px-3 py-2 text-sm ${active(route) ? 'bg-sky-50 font-semibold text-sky-900' : 'text-slate-600'}`}>{route.label}</a>)}
         </nav>
-        <main id="contenido" className="mx-auto max-w-6xl px-6 py-7">{children}</main>
+        <main id="contenido" className="mx-auto max-w-6xl px-6 py-7">{logoutError && <p role="alert" className="mb-4 rounded bg-red-50 p-3 text-sm text-red-800">{logoutError}</p>}{children}</main>
       </div>
     </div>
   );

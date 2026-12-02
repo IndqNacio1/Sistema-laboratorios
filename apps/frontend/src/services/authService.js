@@ -1,5 +1,5 @@
 import { requestJson } from './apiClient.js';
-import { setSessionToken } from './session.js';
+import { setSessionToken, clearSession } from './session.js';
 import { canAccessRoute, getHomePath } from '../routes/appRoutes.js';
 
 export async function login(correo, password) {
@@ -13,6 +13,12 @@ export async function getCurrentUser(options) {
   const user = await requestJson('/auth/me', options);
   if (!user?.id || !user.rol || !user.sucursalId) throw new Error('No se pudo verificar la cuenta.');
   return user;
+}
+
+export async function logout() {
+  try { await requestJson('/auth/logout', { method: 'POST' }); }
+  catch (error) { if (error.status !== 401) throw error; }
+  clearSession();
 }
 
 export function getLoginDestination(search = '', role) {

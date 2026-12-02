@@ -16,6 +16,10 @@ npm run dev:frontend
 npm run dev:backend
 ```
 
+## Aplicación de escritorio
+
+Ejecutar `npm run desktop:dev` para abrir el programa o `npm run desktop:dist` para generar el instalador de Windows en `release`. PostgreSQL debe estar disponible. Consulta la [guía de instalación y configuración](docs/arquitectura/aplicacion-escritorio.md).
+
 ## Modulos principales
 
 - Autenticacion y usuarios

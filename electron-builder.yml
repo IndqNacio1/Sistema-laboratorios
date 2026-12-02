@@ -1,0 +1,29 @@
+appId: com.indq.sistema-laboratorios
+productName: Sistema de Laboratorios
+directories:
+  output: release
+asar: true
+npmRebuild: false
+files:
+  - desktop/**/*
+  - apps/backend/src/**/*
+  - apps/backend/database/*.sql
+  - apps/backend/package.json
+  - apps/frontend/dist/**/*
+  - package.json
+  - "!**/.env*"
+  - "!**/uploads/**"
+  - "!**/config.json"
+  - "!**/tests/**"
+win:
+  target: nsis
+  signAndEditExecutable: false
+  artifactName: Sistema-Laboratorios-${version}-Setup.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: false
+  deleteAppDataOnUninstall: false

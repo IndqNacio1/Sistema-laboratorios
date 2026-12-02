@@ -1,5 +1,6 @@
 import { AppDataSource } from '../config/db.js';
 import { UsuarioSchema, PacienteSchema, ServicioSchema, SucursalSchema, EstudioPacienteSchema } from '../entities/Laboratorio.js';
+import { dateRange } from '../utils/queryFilters.js';
 
 const roles = ['administrador', 'operativo', 'recepcion'];
 const readRoles = [...roles, 'supervisor'];
@@ -17,6 +18,7 @@ export async function listSolicitudes(req, res) {
     return res.status(400).json({ message: 'Los filtros o la paginacion no son validos.' });
   }
   try {
+    const { desde, hasta } = dateRange(req.query);
     const branch = await AppDataSource.getRepository(SucursalSchema).findOneBy({ id: req.user.sucursalId });
     if (!activeBranch(branch)) return res.status(403).json({ message: 'Tu sucursal no esta activa.' });
     const query = AppDataSource.getRepository(EstudioPacienteSchema).createQueryBuilder('estudio')
@@ -24,6 +26,8 @@ export async function listSolicitudes(req, res) {
       .innerJoin(ServicioSchema, 'servicio', 'servicio.id = estudio.servicioId');
     if (req.user.rol !== 'administrador') query.andWhere('paciente.sucursalId = :sucursalId', { sucursalId: req.user.sucursalId });
     if (estado) query.andWhere('estudio.estado = :estado', { estado });
+    if (desde) query.andWhere('estudio.fecha >= CAST(:desde AS date)', { desde });
+    if (hasta) query.andWhere("estudio.fecha < CAST(:hasta AS date) + INTERVAL '1 day'", { hasta });
     if (search.trim()) query.andWhere("(strpos(lower(concat_ws(' ', paciente.nombre, paciente.apellidos)), lower(:search)) > 0 OR strpos(lower(servicio.nombre), lower(:search)) > 0 OR strpos(cast(estudio.id as text), lower(:search)) > 0)", { search: search.trim() });
     const total = await query.getCount();
     const items = await query.select('estudio.id', 'id').addSelect('estudio.fecha', 'fecha')
@@ -36,8 +40,8 @@ export async function listSolicitudes(req, res) {
       .offset((Number(page) - 1) * Number(limit)).limit(Number(limit)).getRawMany();
     res.json({ items, total, page: Number(page), limit: Number(limit),
       usuario: { id: req.user.id, nombre: req.user.nombre, rol: req.user.rol, sucursalId: branch.id, sucursalNombre: branch.nombre } });
-  } catch {
-    res.status(500).json({ message: 'No se pudieron consultar las solicitudes.' });
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.status ? error.message : 'No se pudieron consultar las solicitudes.' });
   }
 }
 

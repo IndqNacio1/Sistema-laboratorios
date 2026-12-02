@@ -8,8 +8,8 @@ export function uploadStudyResult(id, file) {
 
 export const downloadStudyResult = (id) => requestJson('/solicitudes-estudios/' + encodeURIComponent(id) + '/resultado', { responseType: 'blob' });
 
-export async function getStudyRequests({ search = '', estado = '', page = 1, signal } = {}) {
-  const query = new URLSearchParams({ search: search.trim(), estado, page: String(page), limit: '20' });
+export async function getStudyRequests({ search = '', estado = '', desde = '', hasta = '', page = 1, signal } = {}) {
+  const query = new URLSearchParams({ search: search.trim(), estado, desde, hasta, page: String(page), limit: '20' });
   const data = await requestJson(`/solicitudes-estudios?${query}`, { signal });
   if (!Array.isArray(data?.items) || !Number.isInteger(data.total) || data.total < 0 || !data.usuario?.id
     || !Number.isInteger(data.page) || data.page < 1 || !Number.isInteger(data.limit) || data.limit < 1) {

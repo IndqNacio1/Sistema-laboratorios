@@ -18,7 +18,7 @@ export default function StudyRequestsListPage() {
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState(() => {
     const estado = new URLSearchParams(window.location.search).get('estado') || '';
-    return { search: '', estado: Object.hasOwn(states, estado) ? estado : '', page: 1 };
+    return { search: '', estado: Object.hasOwn(states, estado) ? estado : '', desde: '', hasta: '', page: 1 };
   });
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -69,7 +69,7 @@ export default function StudyRequestsListPage() {
 
   const resultColumns = [...columns, { key: 'resultado', label: 'Resultado', render: (_, row) => (
     <div className="flex flex-wrap gap-2">
-      {['administrador', 'operativo'].includes(data?.usuario.rol) && row.estado !== 'cancelado' && <button type="button" disabled={fileBusy} className="underline disabled:opacity-50" onClick={() => { selectedStudy.current = row.id; fileInput.current.click(); }}>Subir PDF</button>}
+      {['administrador', 'operativo'].includes(data?.usuario.rol) && row.estado !== 'cancelado' && <button type="button" disabled={fileBusy} className="underline disabled:opacity-50" onClick={() => { if (row.tieneResultado && !window.confirm('¿Reemplazar el resultado PDF de este estudio?')) return; selectedStudy.current = row.id; fileInput.current.click(); }}>{row.tieneResultado ? 'Reemplazar PDF' : 'Subir PDF'}</button>}
       {row.tieneResultado && <button type="button" disabled={fileBusy} className="underline disabled:opacity-50" onClick={() => download(row.id)}>Descargar PDF</button>}
     </div>
   ) }];
@@ -114,6 +114,7 @@ export default function StudyRequestsListPage() {
               {Object.entries(states).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
+          {['desde', 'hasta'].map((key) => <label key={key} className="text-sm">{key === 'desde' ? 'Desde' : 'Hasta'}<input type="date" value={filters[key]} max={key === 'desde' ? filters.hasta || undefined : undefined} min={key === 'hasta' ? filters.desde || undefined : undefined} onChange={(event) => setFilters((value) => ({ ...value, [key]: event.target.value, page: 1 }))} className="mt-1 block rounded border border-slate-300 px-3 py-2" /></label>)}
           <button type="submit" className="rounded border border-slate-300 px-4 py-2 text-sm">Buscar</button>
           <button type="button" disabled={loading} onClick={() => setRevision((value) => value + 1)} className="rounded border border-slate-300 px-4 py-2 text-sm disabled:opacity-50">Actualizar</button>
         </form>

@@ -33,6 +33,8 @@ Ejecutar `npm run desktop:dev` para abrir el programa o `npm run desktop:dist` p
 
 ## Documentacion
 
+- [Reportes, bitácora y cuentas financieras](docs/api/reportes-bitacora-cuentas.md)
+
 - [Arquitectura frontend/backend](docs/arquitectura/arquitectura-frontend-backend.md)
 - [Estructura inicial de rutas](docs/arquitectura/estructura-rutas.md)
 - [Base de datos inicial PostgreSQL y MongoDB](docs/arquitectura/base-datos-inicial.md)

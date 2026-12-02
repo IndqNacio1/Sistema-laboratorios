@@ -11,6 +11,7 @@ import sucursalRoutes from './routes/sucursal.routes.js';
 import solicitudRoutes from './routes/solicitudEstudio.routes.js';
 import pagoRoutes from './routes/pago.routes.js';
 import reporteRoutes from './routes/reporte.routes.js';
+import cuentaRoutes from './routes/cuenta.routes.js';
 import { registrarAuditoria } from './middlewares/auditoria.js';
 import errorHandler from './middlewares/errorHandler.js';
 import rateLimit from 'express-rate-limit';
@@ -41,7 +42,8 @@ app.use('/api/ventas', ventaRoutes);
 app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false,
   message: { message: 'Demasiados intentos. Intenta nuevamente en 15 minutos.' } }));
 app.use('/api/auth', authRoutes);
-app.use('/api/pagos', pagoRoutes);
+app.use('/api/pagos', registrarAuditoria('Cobros'), pagoRoutes);
+app.use('/api/cuentas', registrarAuditoria('Cuentas financieras'), cuentaRoutes);
 app.use('/api/reportes', reporteRoutes);
 app.use(errorHandler);
 

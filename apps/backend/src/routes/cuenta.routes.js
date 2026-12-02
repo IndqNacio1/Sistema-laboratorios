@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { authenticate } from '../middlewares/authenticate.js';
+import { autorizarRoles } from '../middlewares/autorizarRoles.js';
+import { getCuentas, createCuenta, getMovimientos, createMovimiento } from '../controllers/cuenta.controller.js';
+const router = Router();
+router.use(authenticate, autorizarRoles('administrador'));
+router.get('/', getCuentas);
+router.post('/', createCuenta);
+router.get('/movimientos', getMovimientos);
+router.post('/movimientos', createMovimiento);
+export default router;

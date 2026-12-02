@@ -10,6 +10,7 @@ export const appRoutes = [
   { label: 'Servicios', path: '/servicios', module: 'Atención y laboratorio', roles: allRoles, aliases: ['/estudios'] },
   { label: 'Inventario', path: '/inventario', module: 'Almacén', roles: ['administrador', 'supervisor', 'operativo'] },
   { label: 'Cobros', path: '/cobros', module: 'Finanzas', roles: ['administrador', 'supervisor', 'recepcion'] },
+  { label: 'Cuentas', path: '/cuentas', module: 'Finanzas', roles: ['administrador'] },
   { label: 'Usuarios', path: '/usuarios', module: 'Administración', roles: ['administrador', 'supervisor'] },
   { label: 'Reportes', path: '/reportes', module: 'Administración', roles: ['administrador', 'supervisor'] },
   { label: 'Bitácora', path: '/bitacora', module: 'Administración', roles: ['administrador', 'supervisor'] },

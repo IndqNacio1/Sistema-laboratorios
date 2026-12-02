@@ -16,6 +16,7 @@ import InventoryPage from './pages/InventoryPage.jsx';
 import PaymentsPage from './pages/PaymentsPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import AuditPage from './pages/AuditPage.jsx';
+import AccountsPage from './pages/AccountsPage.jsx';
 
 function ProtectedPages() {
   const { user, loading, error, retry } = useSession();
@@ -40,6 +41,7 @@ function ProtectedPages() {
     </AppShell>;
   }
   if (path === '/reportes') return <ReportsPage />;
+  if (path === '/cuentas') return <AccountsPage />;
   if (path === '/bitacora') return <AuditPage />;
   if (window.location.pathname === '/cobros') return <PaymentsPage />;
   if (window.location.pathname === '/inventario') return <InventoryPage />;

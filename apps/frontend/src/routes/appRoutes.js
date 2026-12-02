@@ -11,6 +11,8 @@ export const appRoutes = [
   { label: 'Inventario', path: '/inventario', module: 'Almacén', roles: ['administrador', 'supervisor', 'operativo'] },
   { label: 'Cobros', path: '/cobros', module: 'Finanzas', roles: ['administrador', 'supervisor', 'recepcion'] },
   { label: 'Usuarios', path: '/usuarios', module: 'Administración', roles: ['administrador', 'supervisor'] },
+  { label: 'Reportes', path: '/reportes', module: 'Administración', roles: ['administrador', 'supervisor'] },
+  { label: 'Bitácora', path: '/bitacora', module: 'Administración', roles: ['administrador', 'supervisor'] },
   { label: 'Sucursales', path: '/sucursales', module: 'Administración', roles: ['administrador'] },
 ];
 

@@ -1,50 +1,23 @@
-# Sistema-laboratorios
-Sistema de escritorio para la gestión integral de un laboratorio médico, con módulos para usuarios, pacientes, estudios, cobros, inventario, finanzas y sucursales. Desarrollado con React, Tailwind, MUI, Node.js, PostgreSQL y MongoDB.
+# Sistema de Laboratorios Clínicos — INDQ S.A. DE C.V.
 
-## Estructura inicial
+Plataforma web integral para la gestión multi-sucursal de laboratorios clínicos: control de pacientes, catálogo y carga de resultados en PDF, punto de venta, inventario de insumos, reportes ejecutivos y bitácora de auditoría.
 
-apps/
-  frontend/   Aplicacion de escritorio con React, Tailwind y MUI.
-  backend/    API con Node.js y conexion a bases de datos.
-docs/         Documentacion, planeacion y analisis del proyecto.
+## Arquitectura
+- **Backend (`apps/backend`)**: Node.js, Express, TypeORM (PostgreSQL), Mongoose (MongoDB para bitácora de auditoría), JWT con revocación en memoria y subida de PDF con Multer.
+- **Frontend (`apps/frontend`)**: React 18, Vite, Tailwind CSS, Material UI, Axios y React Router v7.
 
-## Comandos iniciales
+## Instalación y configuración
+1. `npm install` en la raíz del monorepo.
+2. `cp apps/backend/.env.example apps/backend/.env` y configura `JWT_SECRET`, PostgreSQL y MongoDB.
+3. `echo "VITE_API_URL=http://localhost:3000/api" > apps/frontend/.env`.
 
-```bash
-npm install
-npm run dev:frontend
-npm run dev:backend
-```
+## Migraciones y datos iniciales (Seed)
+- Ejecutar migraciones: `npm --prefix apps/backend run migration:run`
+- Revertir última migración: `npm --prefix apps/backend run migration:revert`
+- Cargar sucursal y usuarios iniciales (solo desarrollo): `npm --prefix apps/backend run seed` (bloqueado en `NODE_ENV=production` sin `--force`; no sobrescribe contraseñas ni roles existentes).
 
-## Modulos principales
-
-- Autenticacion y usuarios
-- Pacientes
-- Estudios
-- Finanzas
-- Punto de venta
-- Inventario
-- Laboratorio / servicios
-- Reportes y dashboard
-
-## Documentacion
-
-- [Arquitectura frontend/backend](docs/arquitectura/arquitectura-frontend-backend.md)
-- [Estructura inicial de rutas](docs/arquitectura/estructura-rutas.md)
-- [Base de datos inicial PostgreSQL y MongoDB](docs/arquitectura/base-datos-inicial.md)
-- [Contratos de API - Autenticacion](docs/api/contratos-autenticacion.md)
-- [Contratos de API - Usuarios](docs/api/contratos-usuarios.md)
-- [Reglas de acceso por rol](docs/api/reglas-acceso-roles.md)
-- [Diccionario de datos inicial](docs/modelos/diccionario-datos-inicial.md)
-- [Revision de consistencia del diccionario de datos](docs/modelos/revision-consistencia-diccionario.md)
-- [Preparacion para diagrama de base de datos](docs/modelos/preparacion-diagrama-base-datos.md)
-- [Diagrama inicial de clases](docs/diagramas/diagrama-clases-inicial.md)
-- [Relaciones y reglas iniciales del modelo](docs/modelos/relaciones-y-reglas-iniciales.md)
-- [Modulo de autenticacion y usuarios](docs/modulos/autenticacion-usuarios.md)
-- [Procesos principales iniciales](docs/procesos/procesos-principales-iniciales.md)
-- [Diagramas de procesos](docs/diagramas/procesos/README.md)
-- [Cierre semanal 2026-09-25](docs/planeaciones/cierre-semanal-2026-09-25.md)
-- [Sincronizacion entre Figma y diccionario de datos](docs/diseno/sincronizacion-figma-datos.md)
-- [Avance frontend 2026-10-01](docs/planeaciones/avance-2026-10-01-frontend.md)
-- [Avance frontend usuarios 2026-10-06](docs/planeaciones/avance-2026-10-06-usuarios-frontend.md)
-- [Avance frontend usuarios 2026-10-07](docs/planeaciones/avance-2026-10-07-usuarios-frontend.md)
+## Pruebas y ejecución
+- Pruebas integrales (13 tests): `npm --prefix apps/backend test`
+- Desarrollo: `npm --prefix apps/backend run dev` y `npm --prefix apps/frontend run dev`
+- Build producción frontend: `npm --prefix apps/frontend run build`
+- Producción backend: `NODE_ENV=production npm --prefix apps/backend start`

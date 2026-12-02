@@ -90,6 +90,11 @@ test('integración PR 9: resultados PDF, pagos, reportes y permisos', async (t) 
       assert.equal(saved.usuarioId, reception);
       assert.equal(saved.cambioDevuelto, '49.50');
       assert.equal(saved.estado, 'pagado');
+      const lookup = await request('/pagos/estudio/' + studyA, { id: reception });
+      assert.equal(lookup.status, 200);
+      const details = await lookup.json();
+      assert.equal(details.pago.id, saved.id);
+      assert.equal(details.importe, '150.50');
       assert.equal((await request('/pagos', { ...payment(), id: operative })).status, 403);
     });
     await t.test('reportes usan estudios clínicos, pagos reales y ámbito de sucursal', async () => {

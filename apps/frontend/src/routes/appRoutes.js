@@ -9,6 +9,7 @@ export const appRoutes = [
   { label: 'Solicitudes', path: '/solicitudes-estudios/listado', module: 'Atención y laboratorio', roles: allRoles, aliases: ['/solicitudes-estudios'] },
   { label: 'Servicios', path: '/servicios', module: 'Atención y laboratorio', roles: allRoles, aliases: ['/estudios'] },
   { label: 'Inventario', path: '/inventario', module: 'Almacén', roles: ['administrador', 'supervisor', 'operativo'] },
+  { label: 'Cobros', path: '/cobros', module: 'Finanzas', roles: ['administrador', 'supervisor', 'recepcion'] },
   { label: 'Usuarios', path: '/usuarios', module: 'Administración', roles: ['administrador', 'supervisor'] },
   { label: 'Sucursales', path: '/sucursales', module: 'Administración', roles: ['administrador'] },
 ];

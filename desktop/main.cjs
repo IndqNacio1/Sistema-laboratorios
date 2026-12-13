@@ -6,6 +6,8 @@ const { pathToFileURL } = require('node:url');
 const express = require('express');
 const { readSettings, validateSettings, saveSettings, publicSettings, keys } = require('./settings.cjs');
 const { prepareDatabase } = require('./database.cjs');
+const { checkConnections } = require('./connections.cjs');
+const { ensureLocalMongo } = require('./local-mongo.cjs');
 
 app.setName('Sistema de Laboratorios');
 if (process.env.LAB_DESKTOP_PROFILE) {
@@ -45,6 +47,7 @@ async function startBackend() {
   dataSource.setOptions({ extra: { connectionTimeoutMillis: 8000 } });
   await dataSource.initialize();
   mongoose = require('mongoose');
+  await ensureLocalMongo(settings.MONGO_URI);
   const mongo = await import(pathToFileURL(join(root, 'apps/backend/src/config/mongo.js')).href);
   await mongo.conectarMongoDB();
   const { default: api } = await import(pathToFileURL(join(root, 'apps/backend/src/app.js')).href);
@@ -117,6 +120,13 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle('setup:folder', async (event) => {
       requireSetup(event);
       await shell.openPath(directory);
+    });
+    ipcMain.handle('setup:check', async (event, values) => {
+      requireSetup(event);
+      try {
+        const next = validateSettings(values, settings || {});
+        return { ok: true, services: await checkConnections(next) };
+      } catch { return { ok: false, message: 'Revisa los datos de conexión antes de comprobarlos.' }; }
     });
     ipcMain.handle('setup:save', async (event, values) => {
       requireSetup(event);

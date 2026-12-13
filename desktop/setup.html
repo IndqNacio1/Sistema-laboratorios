@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="UTF-8"><title>Configurar laboratorio</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#0f172a;font:15px system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f1f5f9;color:#0f172a;font:15px system-ui,sans-serif}
 main{max-width:720px;margin:40px auto;padding:30px;border:1px solid #e2e8f0;border-radius:14px;background:white}
 h1{margin:0 0 8px;font-size:24px}p{color:#475569;line-height:1.5}.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 label{display:block;font-size:14px}input{display:block;margin-top:7px;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px}
@@ -22,10 +22,15 @@ button[type=submit]{background:#0369a1;color:white;border-color:#0369a1}button:d
 <label class="wide check"><input name="mongoEnabled" type="checkbox">Conectar MongoDB para auditoría</label>
 <label class="wide" id="mongo-field" hidden>Conexión de MongoDB<input name="MONGO_URI" type="password" autocomplete="off"></label>
 </div></fieldset>
+<fieldset><legend>Correo del laboratorio</legend><label class="check"><input name="smtpEnabled" type="checkbox">Habilitar notificaciones y recuperación por correo</label><div class="fields" id="smtp-fields" hidden>
+<label>Servidor SMTP<input name="SMTP_HOST" autocomplete="off"></label><label>Puerto SMTP<input name="SMTP_PORT" type="number" min="1" max="65535" value="587"></label>
+<label>Usuario del correo<input name="SMTP_USER" autocomplete="off"></label><label>Contraseña del correo<input name="SMTP_PASS" type="password" autocomplete="new-password"></label>
+<label class="wide">Correo remitente<input name="SMTP_FROM" type="email" autocomplete="off"></label></div></fieldset>
 <details><summary>Administrador inicial para una base nueva</summary><p>Completa estos datos si todavía no hay una cuenta administradora.</p><div class="fields">
 <label>Correo del administrador<input name="adminEmail" type="email" autocomplete="off"></label>
 <label>Contraseña inicial<input name="adminPassword" type="password" minlength="8" autocomplete="new-password"></label>
 </div></details>
-<div class="actions"><button id="save" type="submit">Guardar y abrir</button><button type="button" id="folder">Abrir carpeta de configuración</button></div>
+<div class="actions"><button id="save" type="submit">Guardar y abrir</button><button type="button" id="check">Comprobar conexiones</button><button type="button" id="folder">Abrir carpeta de configuración</button></div>
+<div id="connection-results" role="status"></div>
 <p id="status" role="status"></p>
 </form></main><script src="setup.js"></script></body></html>

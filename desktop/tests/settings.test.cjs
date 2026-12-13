@@ -30,3 +30,17 @@ test('rechaza puertos y conexiones no válidas antes de guardar', () => {
   assert.throws(() => validateSettings({ ...defaults, mongoEnabled: true, MONGO_URI: 'https://ejemplo.test' }));
   assert.throws(() => validateSettings({ ...defaults, DB_HOST: 'localhost\notro' }));
 });
+
+test('SMTP conserva la clave, oculta secretos y permite desactivar el correo', () => {
+  const values = { ...defaults, smtpEnabled: true, SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'usuario', SMTP_FROM: 'laboratorio@example.test', SMTP_PASS: '' };
+  const settings = validateSettings(values, { SMTP_PASS: 'secreto' });
+  assert.equal(settings.SMTP_PASS, 'secreto');
+  assert.equal(settings.SMTP_TEST_MODE, 'false');
+  const visible = publicSettings(settings);
+  assert.equal(visible.smtpEnabled, true);
+  assert.equal(visible.hasSmtpPassword, true);
+  assert.ok(!('SMTP_PASS' in visible));
+  assert.throws(() => validateSettings({ ...values, SMTP_PORT: '70000' }));
+  assert.throws(() => validateSettings({ ...values, SMTP_FROM: 'otro\r\nremitente' }));
+  assert.equal(validateSettings({ ...defaults, smtpEnabled: false }, settings).SMTP_PASS, '');
+});

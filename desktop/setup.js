@@ -5,8 +5,13 @@ const save = document.getElementById('save');
 form.elements.mongoEnabled.addEventListener('change', () => {
   document.getElementById('mongo-field').hidden = !form.elements.mongoEnabled.checked;
 });
+form.elements.smtpEnabled.addEventListener('change', () => { document.getElementById('smtp-fields').hidden = !form.elements.smtpEnabled.checked; });
 window.laboratorioSetup.read().then(({ settings, message }) => {
   for (const name of ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER']) form.elements[name].value = settings[name];
+  for (const name of ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_FROM']) form.elements[name].value = settings[name] || '';
+  form.elements.smtpEnabled.checked = settings.smtpEnabled;
+  form.elements.SMTP_PASS.placeholder = settings.hasSmtpPassword ? 'Mantener contraseña guardada' : '';
+  document.getElementById('smtp-fields').hidden = !settings.smtpEnabled;
   form.elements.DB_PASSWORD.placeholder = settings.hasPassword ? 'Mantener contraseña guardada' : '';
   form.elements.mongoEnabled.checked = settings.mongoEnabled;
   form.elements.MONGO_URI.placeholder = settings.mongoEnabled ? 'Mantener conexión guardada' : 'mongodb://localhost:27017/laboratorio_logs';
@@ -21,6 +26,7 @@ form.addEventListener('submit', async (event) => {
   try {
     const values = Object.fromEntries(new FormData(form));
     values.mongoEnabled = form.elements.mongoEnabled.checked;
+    values.smtpEnabled = form.elements.smtpEnabled.checked;
     const result = await window.laboratorioSetup.save(values);
     if (!result.ok) throw new Error(result.message);
     status.textContent = 'Configuración guardada. Abriendo la aplicación...';
@@ -31,3 +37,16 @@ form.addEventListener('submit', async (event) => {
   }
 });
 document.getElementById('folder').addEventListener('click', () => window.laboratorioSetup.folder());
+document.getElementById('check').addEventListener('click', async (event) => {
+  const button = event.currentTarget, output = document.getElementById('connection-results');
+  button.disabled = true; save.disabled = true; output.textContent = 'Comprobando conexiones...';
+  try {
+    const values = Object.fromEntries(new FormData(form));
+    values.mongoEnabled = form.elements.mongoEnabled.checked; values.smtpEnabled = form.elements.smtpEnabled.checked;
+    const result = await window.laboratorioSetup.check(values);
+    output.replaceChildren();
+    if (!result.ok) output.textContent = result.message;
+    else for (const service of Object.values(result.services)) { const row = document.createElement('p'); row.textContent = service.message; row.style.color = service.ok === false ? '#991b1b' : '#334155'; output.appendChild(row); }
+  } catch { output.textContent = 'No se pudieron comprobar las conexiones.'; }
+  finally { button.disabled = false; save.disabled = false; }
+});

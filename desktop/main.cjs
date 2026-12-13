@@ -39,6 +39,14 @@ async function showSetup(message = '') {
 }
 
 async function startBackend() {
+  if (settings.CONNECTION_MODE === 'remote') {
+    settings = validateSettings(settings);
+    const checked = await checkConnections(settings);
+    if (!checked.servidor.ok) throw new Error(checked.servidor.message);
+    origin = settings.SERVER_URL;
+    await window.loadURL(origin);
+    return;
+  }
   await prepareDatabase(root, settings);
   for (const key of keys) process.env[key] = String(settings[key] || '');
   process.env.RESULTS_DIR = join(directory, 'resultados');
@@ -133,7 +141,10 @@ if (!app.requestSingleInstanceLock()) {
       try {
         if (!values || typeof values !== 'object') throw new Error('Revisa la configuración.');
         const next = validateSettings(values, settings || {});
-        await prepareDatabase(root, next, { email: values.adminEmail, password: values.adminPassword });
+        if (next.CONNECTION_MODE === 'remote') {
+          const checked = await checkConnections(next);
+          if (!checked.servidor.ok) throw new Error(checked.servidor.message);
+        } else await prepareDatabase(root, next, { email: values.adminEmail, password: values.adminPassword });
         await saveSettings(directory, next);
         setTimeout(() => { app.relaunch(); app.quit(); }, 200);
         return { ok: true };
@@ -141,7 +152,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     await window.loadFile(join(__dirname, 'loading.html'));
     try {
-      settings = await readSettings(directory, app.isPackaged ? null : join(root, 'apps/backend/.env'));
+      settings = await readSettings(directory, app.isPackaged ? null : join(root, 'apps/backend/.env'), join(__dirname, 'deployment.json'));
       if (!settings) return await showSetup();
       await startBackend();
     } catch (error) { await showSetup(connectionMessage(error)); }

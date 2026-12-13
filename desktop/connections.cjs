@@ -3,6 +3,14 @@ const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 
 async function checkConnections(settings) {
+  if (settings.CONNECTION_MODE === 'remote') {
+    try {
+      const response = await fetch(settings.SERVER_URL + '/api/health', { signal: AbortSignal.timeout(8000), redirect: 'error' });
+      const data = await response.json();
+      if (!response.ok || data.estatus !== 'OK' || data.baseDeDatos !== 'conectada') throw new Error();
+      return { servidor: { ok: true, message: 'Servidor del laboratorio conectado.' } };
+    } catch { return { servidor: { ok: false, message: 'No se pudo conectar al servidor del laboratorio. Revisa la dirección y tu conexión a internet.' } }; }
+  }
   const result = {};
   const client = new Client({ host: settings.DB_HOST, port: Number(settings.DB_PORT), user: settings.DB_USER, password: settings.DB_PASSWORD, database: settings.DB_NAME, connectionTimeoutMillis: 6000 });
   try { await client.connect(); await client.query('SELECT 1'); result.postgres = { ok: true, message: 'PostgreSQL conectado.' }; }

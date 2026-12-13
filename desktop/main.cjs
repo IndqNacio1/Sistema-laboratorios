@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, shell, net } = require('electron');
 const { mkdirSync } = require('node:fs');
 const { mkdir } = require('node:fs/promises');
 const { join, resolve } = require('node:path');
@@ -41,7 +41,7 @@ async function showSetup(message = '') {
 async function startBackend() {
   if (settings.CONNECTION_MODE === 'remote') {
     settings = validateSettings(settings);
-    const checked = await checkConnections(settings);
+    const checked = await checkConnections(settings, (...args) => net.fetch(...args));
     if (!checked.servidor.ok) throw new Error(checked.servidor.message);
     origin = settings.SERVER_URL;
     await window.loadURL(origin);
@@ -133,7 +133,7 @@ if (!app.requestSingleInstanceLock()) {
       requireSetup(event);
       try {
         const next = validateSettings(values, settings || {});
-        return { ok: true, services: await checkConnections(next) };
+        return { ok: true, services: await checkConnections(next, (...args) => net.fetch(...args)) };
       } catch { return { ok: false, message: 'Revisa los datos de conexión antes de comprobarlos.' }; }
     });
     ipcMain.handle('setup:save', async (event, values) => {
@@ -142,7 +142,7 @@ if (!app.requestSingleInstanceLock()) {
         if (!values || typeof values !== 'object') throw new Error('Revisa la configuración.');
         const next = validateSettings(values, settings || {});
         if (next.CONNECTION_MODE === 'remote') {
-          const checked = await checkConnections(next);
+          const checked = await checkConnections(next, (...args) => net.fetch(...args));
           if (!checked.servidor.ok) throw new Error(checked.servidor.message);
         } else await prepareDatabase(root, next, { email: values.adminEmail, password: values.adminPassword });
         await saveSettings(directory, next);

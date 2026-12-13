@@ -2,10 +2,10 @@ const { Client } = require('pg');
 const mongoose = require('mongoose');
 const nodemailer = require('nodemailer');
 
-async function checkConnections(settings) {
+async function checkConnections(settings, fetchRemote = fetch) {
   if (settings.CONNECTION_MODE === 'remote') {
     try {
-      const response = await fetch(settings.SERVER_URL + '/api/health', { signal: AbortSignal.timeout(8000), redirect: 'error' });
+      const response = await fetchRemote(settings.SERVER_URL + '/api/health', { signal: AbortSignal.timeout(8000), redirect: 'error' });
       const data = await response.json();
       if (!response.ok || data.estatus !== 'OK' || data.baseDeDatos !== 'conectada') throw new Error();
       return { servidor: { ok: true, message: 'Servidor del laboratorio conectado.' } };

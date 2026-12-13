@@ -34,6 +34,7 @@ Ejecutar `npm run desktop:dev` para abrir el programa o `npm run desktop:dist` p
 ## Documentacion
 
 - [Manual de usuario](docs/manual-usuario.md)
+- [Despliegue centralizado en Railway](docs/despliegue-railway.md)
 - [Instalación y entrega 0.2.0](docs/entrega.md)
 
 - [Operación integrada: finanzas, inventario, materiales y recuperación](docs/api/operacion-integrada.md)

@@ -65,4 +65,6 @@ La configuración `railway.json` anterior está en retirada; esta preparación u
 
 Se verificaron localmente las migraciones 001–005 sobre una base temporal con nombre distinto a `laboratorio_db`, su repetición sin duplicar registros, la creación única del administrador, el servidor en modo producción y el inicio de sesión desde Electron remoto. La interfaz de conexión remota no solicita ni guarda contraseñas de bases de datos.
 
-La compilación del contenedor, los servicios públicos y el nuevo instalador con dominio preconfigurado requieren completar el acceso a Railway. El instalador 0.2.0 generado anteriormente sigue siendo la versión local; no contiene todavía un dominio de Railway.
+El acceso a Railway y la prueba de publicación se completaron. Después, por indicación del usuario, se retiró el dominio público y se detuvieron los despliegues. El proyecto y los volúmenes se conservan; no reactivar servicios ni publicar un instalador conectado hasta recibir confirmación expresa.
+
+`desktop/deployment.json` vuelve a tener la dirección vacía. Los ejecutables NSIS 0.3.0 de la prueba de publicación no se deben distribuir: su empaquetado final quedó pendiente y el servidor está retirado. La distribución local actual se prepara en formato MSI, según la [guía del instalador](instalador-windows.md), sin dominio preconfigurado.

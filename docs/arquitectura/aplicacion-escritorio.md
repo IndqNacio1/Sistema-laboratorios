@@ -12,7 +12,7 @@ npm run desktop:dev
 npm run desktop:dist
 ```
 
-El último comando genera `release/Sistema-Laboratorios-0.2.0-Setup.exe`. El instalador permite elegir carpeta y crea accesos directos. La distribución actual no tiene certificado de firma ni actualizaciones automáticas. Consulta la [guía de entrega](../entrega.md) para conocer la configuración y las validaciones pendientes.
+El último comando genera actualmente `release/Sistema-Laboratorios-0.3.0-Setup.msi`, con un asistente de Windows y accesos directos. La distribución no tiene certificado de firma ni actualizaciones automáticas. Consulta la [guía del instalador](../instalador-windows.md) para conocer la configuración y las validaciones pendientes; la [entrega 0.2.0](../entrega.md) documenta la versión anterior.
 
 `desktop:prepare` compila el frontend con `/api` como URL relativa. Los comandos habituales de desarrollo web siguen disponibles. La aplicación utiliza contexto aislado, renderer sin acceso a Node.js y navegación limitada a su servidor local. La configuración se comunica mediante funciones específicas del preload.
 

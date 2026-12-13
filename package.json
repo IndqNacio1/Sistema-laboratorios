@@ -1,6 +1,6 @@
 {
   "name": "sistema-laboratorios",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "main": "desktop/main.cjs",
   "author": "Equipo 1",
   "private": true,
@@ -15,10 +15,12 @@
     "dev:backend": "npm --workspace apps/backend run dev",
     "desktop:prepare": "node desktop/build.cjs",
     "desktop:dev": "npm run desktop:prepare && electron .",
-    "desktop:dist": "npm run desktop:prepare && electron-builder --win nsis --x64 --publish never",
+    "desktop:dist": "npm run desktop:prepare && electron-builder --win msi --x64 --publish never && npm run desktop:verify",
     "mongo:install": "node scripts/mongo-local.cjs install",
     "mongo:start": "node scripts/mongo-local.cjs",
-    "start:cloud": "npm --workspace apps/backend run db:migrate && node apps/backend/scripts/bootstrap-admin.mjs && node apps/backend/src/index.js"
+    "start:cloud": "npm --workspace apps/backend run db:migrate && node apps/backend/scripts/bootstrap-admin.mjs && node apps/backend/src/index.js",
+    "desktop:verify": "node desktop/verify-package.cjs",
+    "desktop:dist:nsis": "npm run desktop:prepare && electron-builder --win nsis --x64 --publish never && node desktop/verify-package.cjs --nsis"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -35,6 +37,6 @@
   },
   "devDependencies": {
     "electron": "^45.5.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "26.18.0"
   }
 }

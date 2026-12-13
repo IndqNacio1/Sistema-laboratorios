@@ -1,6 +1,6 @@
 {
   "name": "sistema-laboratorios",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "desktop/main.cjs",
   "author": "Equipo 1",
   "private": true,
@@ -15,7 +15,9 @@
     "dev:backend": "npm --workspace apps/backend run dev",
     "desktop:prepare": "node desktop/build.cjs",
     "desktop:dev": "npm run desktop:prepare && electron .",
-    "desktop:dist": "npm run desktop:prepare && electron-builder --win nsis --x64 --publish never"
+    "desktop:dist": "npm run desktop:prepare && electron-builder --win nsis --x64 --publish never",
+    "mongo:install": "node scripts/mongo-local.cjs install",
+    "mongo:start": "node scripts/mongo-local.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

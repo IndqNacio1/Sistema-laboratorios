@@ -1,5 +1,7 @@
 # Inicio de sesion y creacion de cuentas
 
+Actualización: la recuperación mediante código de un solo uso está implementada en `/recuperar-cuenta`. Requiere SMTP configurado; consultar [operación integrada](operacion-integrada.md).
+
 ## Uso
 
 1. Entrar a /login con correo y contrasena. Se puede mostrar u ocultar la contrasena.
@@ -49,7 +51,7 @@ El frontend guarda solo el JWT en sessionStorage y lo elimina al recibir 401.
 El botón principal de cerrar sesión solicita primero su revocación en el servidor.
 La tabla se instala con `004_sesiones_revocadas.sql`. Si falla la conexión,
 se muestra el error y se permite reintentar. El cambio local de cuenta o el cierre
-de la ventana no revoca todos los tokens del usuario. No hay recuperación automática de contraseña.
+de la ventana no revoca todos los tokens del usuario. Restablecer la contraseña mediante recuperación invalida las sesiones anteriores.
 
 ## Comprobacion
 
@@ -63,6 +65,6 @@ Se revisaron escritorio y movil; los datos temporales se retiraron.
 
 ## Alcance pendiente
 
-Completar recuperación de contraseña y controles operativos antes de publicación.
+Validar el envío de recuperación con SMTP real y completar las pruebas de entrega antes de publicación.
 La revocación del token actual se incorporó en la actualización del PR 9 del 2 de diciembre.
 No se crearon commits ni se hizo push de este avance.

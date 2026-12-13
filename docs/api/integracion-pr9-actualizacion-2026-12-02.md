@@ -1,5 +1,7 @@
 # Actualización selectiva del backend de Cristhian
 
+Las limitaciones de finanzas, inventario y recuperación descritas aquí corresponden a esta integración inicial. El avance posterior está documentado en [operación integrada](operacion-integrada.md).
+
 Fuente: [PR 9](https://github.com/IndqNacio1/Sistema-laboratorios/pull/9), rama `Cristhian`, revisada el 2 de diciembre de 2026. No se creó un PR nuevo: el PR existente recibió los commits `b655c69`, `d680af0`, `3eb8d30` y `2f26884`. Esta integración adapta sus aportes a la base actual; no es un merge completo de su rama ni modifica su PR remoto.
 
 ## Aportes incorporados

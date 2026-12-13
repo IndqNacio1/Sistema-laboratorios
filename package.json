@@ -17,7 +17,8 @@
     "desktop:dev": "npm run desktop:prepare && electron .",
     "desktop:dist": "npm run desktop:prepare && electron-builder --win nsis --x64 --publish never",
     "mongo:install": "node scripts/mongo-local.cjs install",
-    "mongo:start": "node scripts/mongo-local.cjs"
+    "mongo:start": "node scripts/mongo-local.cjs",
+    "start:cloud": "npm --workspace apps/backend run db:migrate && node apps/backend/scripts/bootstrap-admin.mjs && node apps/backend/src/index.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

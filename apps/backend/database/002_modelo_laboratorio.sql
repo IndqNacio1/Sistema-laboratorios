@@ -2,7 +2,7 @@ BEGIN;
 
 DO $$
 BEGIN
-    IF current_database() <> 'laboratorio_db' THEN
+    IF current_database() <> COALESCE(NULLIF(current_setting('laboratorio.target_database', true), ''), 'laboratorio_db') THEN
         RAISE EXCEPTION 'Ejecuta este script solamente en laboratorio_db';
     END IF;
 END;

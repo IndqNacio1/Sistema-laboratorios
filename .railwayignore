@@ -1,0 +1,14 @@
+.git
+node_modules
+**/node_modules
+.env
+**/.env*
+**/uploads
+**/dist
+release
+tmp
+temp
+logs
+**/config.json
+**/*.db
+**/*.sqlite

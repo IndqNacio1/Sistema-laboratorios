@@ -2,10 +2,23 @@ import { AppDataSource } from '../config/db.js';
 import { PacienteSchema } from '../entities/Paciente.js';
 import { SucursalSchema } from '../entities/Laboratorio.js';
 import { pagination, searchTerm, listResponse } from '../utils/pagination.js';
+import { pageNumber } from '../utils/queryFilters.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const matrizId = '00000000-0000-4000-8000-000000000001';
 const repository = () => AppDataSource.getRepository(PacienteSchema);
+
+export async function patientHistory(req, res, next) {
+  try {
+    if (!uuid.test(req.params.id)) return res.status(400).json({ message: 'Identificador no válido.' });
+    const patient = await repository().findOneBy({ id: req.params.id });
+    if (!patient) return res.status(404).json({ message: 'Paciente no encontrado.' });
+    if (req.user.rol !== 'administrador' && patient.sucursalId !== req.user.sucursalId) return res.status(403).json({ message: 'Paciente de otra sucursal.' });
+    const page = pageNumber(req.query.page);
+    const items = await AppDataSource.query(`SELECT e.id,e.fecha,e.estado,s.nombre AS servicio,(e.ruta_pdf IS NOT NULL) AS "tieneResultado" FROM laboratorio.estudios e JOIN laboratorio.servicios s ON s.id=e.servicio_id WHERE e.paciente_id=$1 ORDER BY e.fecha DESC,e.id LIMIT 20 OFFSET $2`, [patient.id, (page - 1) * 20]);
+    res.json({ items, page, limit: 20 });
+  } catch (error) { next(error); }
+}
 
 function parsePatient(body, current = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'Datos de paciente no validos.' };

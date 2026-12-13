@@ -3,8 +3,10 @@ import { obtenerResumenGeneral, obtenerBitacora, obtenerFiltros } from "../contr
 import { verificarToken } from "../middlewares/auth.middleware.js";
 import { autorizarRoles } from "../middlewares/autorizarRoles.js";
 import { registrarAuditoria } from "../middlewares/auditoria.js";
+import { systemStatus } from '../controllers/system.controller.js';
 
 const router = Router();
+router.get('/estado', verificarToken, autorizarRoles('administrador'), systemStatus);
 
 router.get("/resumen", verificarToken, autorizarRoles("administrador", "supervisor"), registrarAuditoria('Reportes Financieros'), obtenerResumenGeneral);
 router.get("/filtros", verificarToken, autorizarRoles("administrador", "supervisor"), obtenerFiltros);

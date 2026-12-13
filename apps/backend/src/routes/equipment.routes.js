@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { authenticate } from '../middlewares/authenticate.js';
+import { autorizarRoles as roles } from '../middlewares/autorizarRoles.js';
+import { listEquipment, saveEquipment } from '../controllers/equipment.controller.js';
+const router = Router();
+router.use(authenticate);
+router.get('/', roles('administrador', 'supervisor', 'operativo'), listEquipment);
+router.post('/', roles('administrador'), saveEquipment);
+router.put('/:id', roles('administrador'), saveEquipment);
+export default router;

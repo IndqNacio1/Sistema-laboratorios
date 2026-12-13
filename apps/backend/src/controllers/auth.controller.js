@@ -23,7 +23,7 @@ export async function login(req, res) {
     if (usuario.estatus !== 'activo' || !activeBranch(branch)) {
       return res.status(403).json({ message: 'Tu cuenta o sucursal no esta disponible. Contacta al administrador.' });
     }
-    const token = jwt.sign({ id: usuario.id, rol: usuario.rol }, process.env.JWT_SECRET, { expiresIn: '2h', algorithm: 'HS256', jwtid: randomUUID() });
+    const token = jwt.sign({ id: usuario.id, rol: usuario.rol, sv: usuario.sesionVersion }, process.env.JWT_SECRET, { expiresIn: '2h', algorithm: 'HS256', jwtid: randomUUID() });
     res.json({ mensaje: 'Login exitoso', token });
   } catch {
     res.status(500).json({ message: 'No se pudo iniciar sesion. Intenta nuevamente.' });

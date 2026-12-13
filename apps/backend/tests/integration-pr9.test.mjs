@@ -9,7 +9,7 @@ import app from '../src/app.js';
 import { AppDataSource as db } from '../src/config/db.js';
 import { Bitacora } from '../src/models/Bitacora.js';
 import { registrarAuditoria } from '../src/middlewares/auditoria.js';
-import { SucursalSchema, UsuarioSchema, PacienteSchema, ServicioSchema, EstudioPacienteSchema, PagoSchema } from '../src/entities/Laboratorio.js';
+import { SucursalSchema, UsuarioSchema, PacienteSchema, ServicioSchema, EstudioPacienteSchema, PagoSchema, CuentaSchema, MovimientoFinancieroSchema } from '../src/entities/Laboratorio.js';
 
 test('integración PR 9: resultados PDF, pagos, reportes y permisos', async (t) => {
   await db.initialize();
@@ -36,10 +36,11 @@ test('integración PR 9: resultados PDF, pagos, reportes y permisos', async (t) 
   };
   const payment = (study = studyA) => ({
     method: 'POST', id: reception, headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ estudio_id: study, monto: '150.50', montoRecibido: '200.00', metodo_pago: 'efectivo', usuarioId: admin }),
+    body: JSON.stringify({ estudio_id: study, cuentaId: a, monto: '150.50', montoRecibido: '200.00', metodo_pago: 'efectivo', usuarioId: admin }),
   });
   try {
     await db.getRepository(SucursalSchema).insert([a, b].map((id) => ({ id, nombre: 'PR9 ' + id, direccion: 'Prueba' })));
+    await db.getRepository(CuentaSchema).insert({ id: a, sucursalId: a, nombre: 'Caja PR9 ' + a, tipo: 'efectivo', saldo: '0' });
     await db.getRepository(UsuarioSchema).insert([
       { id: admin, rol: 'administrador' }, { id: operative, rol: 'operativo' }, { id: reception, rol: 'recepcion' }, { id: supervisor, rol: 'supervisor' },
     ].map((user) => ({ ...user, sucursalId: a, nombre: 'Prueba PR9', correo: user.id + '@example.test', password: 'hash-fixture' })));
@@ -83,7 +84,7 @@ test('integración PR 9: resultados PDF, pagos, reportes y permisos', async (t) 
       assert.equal((await readdir(directory)).length, 1);
     });
     await t.test('registra un solo pago concurrente, cambio exacto y usuario real', async () => {
-      assert.equal((await request('/pagos', payment(studyB))).status, 409);
+      assert.equal((await request('/pagos', { ...payment(studyB), id: admin })).status, 409);
       const responses = await Promise.all([request('/pagos', payment()), request('/pagos', payment())]);
       assert.deepEqual(responses.map((response) => response.status).sort(), [201, 409]);
       const saved = await db.getRepository(PagoSchema).findOneByOrFail({ estudioId: studyA });
@@ -127,7 +128,9 @@ test('integración PR 9: resultados PDF, pagos, reportes y permisos', async (t) 
       }
     });
   } finally {
+    await db.getRepository(MovimientoFinancieroSchema).delete({ cuentaId: a });
     await db.getRepository(PagoSchema).delete({ estudioId: studyA });
+    await db.getRepository(CuentaSchema).delete(a);
     await db.getRepository(EstudioPacienteSchema).delete([studyA, studyB]);
     await db.getRepository(PacienteSchema).delete([patientA, patientB]);
     await db.getRepository(ServicioSchema).delete(service);

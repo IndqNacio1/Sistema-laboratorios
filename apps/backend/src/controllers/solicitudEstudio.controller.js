@@ -87,7 +87,7 @@ export async function createSolicitud(req, res) {
       if (!service) throw fail(404, 'Servicio no encontrado.');
       if (service.estatus !== 'activo') throw fail(400, 'El servicio esta inactivo.');
       const studies = manager.getRepository(EstudioPacienteSchema);
-      return studies.save(studies.create({ pacienteId, servicioId, usuarioId: user.id, estado: 'pendiente' }));
+      return studies.save(studies.create({ pacienteId, servicioId, costoRegistrado: service.precio, usuarioId: user.id, estado: 'pendiente' }));
     });
     res.status(201).json(result);
   } catch (error) {

@@ -41,7 +41,8 @@ export default function LoginPage() {
         </form>
         <div className="mt-5 border-t border-slate-200 pt-4 text-sm text-slate-600">
           <a href="/crear-cuenta" className="font-medium text-slate-900 underline">Crear cuenta</a>
-          <p className="mt-2">Las cuentas las registra el administrador de tu laboratorio. Si necesitas acceso o recuperar tu contrasena, contactalo.</p>
+          <p className="mt-2">Las cuentas las registra el administrador de tu laboratorio.</p>
+          <a href="/recuperar-cuenta" className="mt-2 inline-block underline">Recuperar contraseña</a>
         </div>
         <a href="/dashboard" className="mt-4 inline-block text-sm text-slate-600 underline">Volver al inicio</a>
       </section>

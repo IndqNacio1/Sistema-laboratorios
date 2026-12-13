@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import MaterialsPanel from '../components/MaterialsPanel.jsx';
 import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
 import ServiceDialog from '../components/ServiceDialog.jsx';
@@ -105,6 +106,7 @@ export default function ServicesPage() {
         </div>
       </section>
       {dialog && <ServiceDialog key={dialog.service?.id || 'new'} {...dialog} saving={saving} error={saveError} onSave={submit} onClose={() => setDialog(null)} />}
+      {canEdit && <MaterialsPanel />}
     </AppShell>
   );
 }

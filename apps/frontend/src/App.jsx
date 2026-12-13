@@ -17,17 +17,23 @@ import PaymentsPage from './pages/PaymentsPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import AuditPage from './pages/AuditPage.jsx';
 import AccountsPage from './pages/AccountsPage.jsx';
+import FinancialOperationsPage from './pages/FinancialOperationsPage.jsx';
+import StockOperationsPage from './pages/StockOperationsPage.jsx';
+import EquipmentPage from './pages/EquipmentPage.jsx';
+import RecoveryPage from './pages/RecoveryPage.jsx';
+import SystemStatusPage from './pages/SystemStatusPage.jsx';
 
 function ProtectedPages() {
   const { user, loading, error, retry } = useSession();
   const path = window.location.pathname;
-  const publicPage = ['/login', '/crear-cuenta'].includes(path);
+  const publicPage = ['/login', '/crear-cuenta', '/recuperar-cuenta'].includes(path);
   useEffect(() => {
     if (publicPage || loading || error) return;
     if (!user) window.location.replace('/login?next=' + encodeURIComponent(path));
     else if (path === '/') window.location.replace(getHomePath(user.rol));
   }, [publicPage, loading, error, user, path]);
   if (path === '/login') return <LoginPage />;
+  if (path === '/recuperar-cuenta') return <RecoveryPage />;
   if (loading) return <main className="grid min-h-screen place-items-center bg-slate-100"><p role="status" className="text-sm text-slate-600">Verificando sesión...</p></main>;
   if (error && !publicPage) return <main className="mx-auto mt-20 max-w-md space-y-4 rounded border bg-white p-6"><p role="alert">{error.message}</p><button onClick={retry} className="mr-4 underline">Reintentar</button><button onClick={() => { clearSession(); window.location.assign('/login'); }} className="underline">Cambiar cuenta</button></main>;
   if (!user && !publicPage) return null;
@@ -41,6 +47,10 @@ function ProtectedPages() {
     </AppShell>;
   }
   if (path === '/reportes') return <ReportsPage />;
+  if (path === '/estado-sistema') return <SystemStatusPage />;
+  if (path === '/operaciones-financieras') return <FinancialOperationsPage />;
+  if (path === '/operaciones-inventario') return <StockOperationsPage />;
+  if (path === '/equipos') return <EquipmentPage />;
   if (path === '/cuentas') return <AccountsPage />;
   if (path === '/bitacora') return <AuditPage />;
   if (window.location.pathname === '/cobros') return <PaymentsPage />;

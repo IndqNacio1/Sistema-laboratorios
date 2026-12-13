@@ -3,6 +3,7 @@ import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
 import { useSession } from '../context/SessionContext.jsx';
 import { getPayments, getPaymentStudy, paymentChange, registerPayment } from '../services/paymentsService.js';
+import { requestJson } from '../services/apiClient.js';
 
 const input = 'mt-1 block w-full rounded border border-slate-300 bg-white px-3 py-2';
 const methods = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', mixto: 'Mixto' };
@@ -23,7 +24,9 @@ const localDay = (value) => {
 
 export default function PaymentsPage() {
   const { user } = useSession();
-  const [folio, setFolio] = useState('');
+  const [folio, setFolio] = useState(() => new URLSearchParams(window.location.search).get('folio') || '');
+  const [accounts, setAccounts] = useState([]), [accountId, setAccountId] = useState(''), [partial, setPartial] = useState(false), [paymentAmount, setPaymentAmount] = useState('');
+  const paymentId = useRef(null);
   const [study, setStudy] = useState(null);
   const [method, setMethod] = useState('efectivo');
   const [received, setReceived] = useState('');
@@ -58,6 +61,8 @@ export default function PaymentsPage() {
     setStudy(null);
     try {
       const data = await getPaymentStudy(folio.trim());
+      const options = canCharge ? await requestJson('/pagos/cuentas?estudioId=' + data.estudioId) : [];
+      setAccounts(options); setAccountId(''); setPartial(false); setPaymentAmount(data.importe); paymentId.current = null;
       setStudy(data);
       setReceived(data.importe);
     } catch (failure) { setError(failure.message); }
@@ -72,8 +77,10 @@ export default function PaymentsPage() {
     setError('');
     setNotice('');
     try {
-      const payment = await registerPayment(study, method, received);
-      setStudy((value) => ({ ...value, pago: payment }));
+      paymentId.current ||= crypto.randomUUID();
+      await registerPayment(study, method, received, { monto: partial ? paymentAmount : study.importe, cuentaId: accountId, esAbono: partial, solicitudId: paymentId.current });
+      const updated = await getPaymentStudy(study.estudioId);
+      setStudy(updated); setReceived(updated.importe); setPaymentAmount(updated.importe); paymentId.current = null;
       setNotice('Pago registrado correctamente.');
       setRevision((value) => value + 1);
     } catch (failure) { setError(failure.message); }
@@ -88,7 +95,8 @@ export default function PaymentsPage() {
   });
   const pages = Math.max(1, Math.ceil(rows.length / 20));
   const currentPage = Math.min(page, pages);
-  const change = study ? paymentChange(study.importe, method === 'efectivo' ? received : study.importe) : null;
+  const chargeAmount = partial ? paymentAmount : study?.importe;
+  const change = study ? paymentChange(chargeAmount, method === 'efectivo' ? received : chargeAmount) : null;
   const filter = (name, value) => { setFilters((current) => ({ ...current, [name]: value })); setPage(1); };
   return (
     <AppShell title="Cobros" subtitle="Finanzas">
@@ -101,6 +109,7 @@ export default function PaymentsPage() {
           </form>
           {notice && <p role="status" className="rounded bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
           {study && <>
+            <p className="text-sm text-slate-600">Total del estudio: {currency.format(study.costoTotal)} · Pagado: {currency.format(study.pagado)} · Saldo pendiente: {currency.format(study.saldo)}</p>
             <dl className="grid gap-4 border-y py-4 text-sm sm:grid-cols-3">
               <div><dt className="text-slate-500">Paciente</dt><dd className="mt-1 font-medium">{study.paciente}</dd></div>
               <div><dt className="text-slate-500">Servicio</dt><dd className="mt-1">{study.servicio}</dd></div>
@@ -111,10 +120,13 @@ export default function PaymentsPage() {
                 : Number(study.importe) <= 0 ? <p className="text-sm">Este servicio no requiere cobro.</p>
                 : canCharge && <form onSubmit={charge} className="space-y-4">
                   <fieldset disabled={busy} className="grid gap-4 text-sm sm:grid-cols-3">
-                    <label>Método de pago<select aria-label="Método de pago" value={method} onChange={(e) => setMethod(e.target.value)} className={input}>
+                    <label>Cuenta receptora<select aria-label="Cuenta receptora" required value={accountId} onChange={(e) => { setAccountId(e.target.value); paymentId.current = null; }} className={input}><option value="">Seleccionar cuenta</option>{accounts.filter((v) => (method === 'efectivo') === (v.tipo === 'efectivo')).map((v) => <option key={v.id} value={v.id}>{v.nombre}</option>)}</select></label>
+                    <label className="flex items-center gap-2"><input type="checkbox" checked={partial} onChange={(e) => { setPartial(e.target.checked); paymentId.current = null; }} />Registrar abono</label>
+                    {partial && <label>Importe del abono<input required type="number" min="0.01" max={study.saldo} step="0.01" className={input} value={paymentAmount} onChange={(e) => { setPaymentAmount(e.target.value); paymentId.current = null; }} /></label>}
+                    <label>Método de pago<select aria-label="Método de pago" value={method} onChange={(e) => { setMethod(e.target.value); setAccountId(''); paymentId.current = null; }} className={input}>
                       {['efectivo', 'tarjeta', 'transferencia'].map((value) => <option key={value} value={value}>{methods[value]}</option>)}
                     </select></label>
-                    {method === 'efectivo' && <label>Monto recibido<input required type="number" min={study.importe} max="9999999999.99" step="0.01" value={received} onChange={(e) => setReceived(e.target.value)} className={input} /></label>}
+                    {method === 'efectivo' && <label>Monto recibido<input required type="number" min={chargeAmount} max="9999999999.99" step="0.01" value={received} onChange={(e) => { setReceived(e.target.value); paymentId.current = null; }} className={input} /></label>}
                     <div className="py-1"><p className="text-slate-500">Cambio</p><output aria-label="Cambio" className="mt-2 block font-semibold">{change === null ? '—' : currency.format(change)}</output></div>
                   </fieldset>
                   <button disabled={busy || change === null} className="rounded bg-sky-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Registrando...' : 'Registrar pago'}</button>

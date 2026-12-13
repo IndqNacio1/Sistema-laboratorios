@@ -16,11 +16,12 @@ export function paymentChange(total, received) {
   return (change / 100n).toString() + '.' + (change % 100n).toString().padStart(2, '0');
 }
 
-export async function registerPayment(study, method, received) {
-  const montoRecibido = method === 'efectivo' ? received : study.importe;
-  if (paymentChange(study.importe, montoRecibido) === null) throw new Error('El monto recibido debe cubrir el importe del estudio.');
+export async function registerPayment(study, method, received, options = {}) {
+  const monto = options.monto || study.importe;
+  const montoRecibido = method === 'efectivo' ? received : monto;
+  if (paymentChange(monto, montoRecibido) === null) throw new Error('El monto recibido debe cubrir el importe del estudio.');
   const result = await requestJson('/pagos', { method: 'POST', body: {
-    estudioId: study.estudioId, monto: study.importe, metodoPago: method, montoRecibido,
+    estudioId: study.estudioId, monto, metodoPago: method, montoRecibido, ...options,
   } });
   if (!result?.datos?.id) throw new Error('Consulta el folio para confirmar el pago antes de volver a intentarlo.');
   return result.datos;

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
+import { requestJson } from '../services/apiClient.js';
 import { getStudyRequests, uploadStudyResult, downloadStudyResult } from '../services/studyRequestService.js';
 
 const states = { pendiente: 'Pendiente', en_proceso: 'En proceso', completado: 'Completado', cancelado: 'Cancelado' };
@@ -28,6 +29,7 @@ export default function StudyRequestsListPage() {
   const [fileNotice, setFileNotice] = useState('');
   const fileInput = useRef(null);
   const selectedStudy = useRef(null);
+  async function start(id) { if (fileBusy) return; setFileBusy(true); try { await requestJson('/solicitudes-estudios/' + id + '/iniciar', { method: 'POST' }); setRevision((v) => v + 1); setFileNotice('Estudio iniciado y materiales registrados.'); } catch (e) { setFileNotice(e.message); } finally { setFileBusy(false); } }
 
   async function upload(event) {
     const file = event.target.files[0];
@@ -69,6 +71,7 @@ export default function StudyRequestsListPage() {
 
   const resultColumns = [...columns, { key: 'resultado', label: 'Resultado', render: (_, row) => (
     <div className="flex flex-wrap gap-2">
+      {['administrador', 'operativo'].includes(data?.usuario.rol) && row.estado === 'pendiente' && <button disabled={fileBusy} className="underline" onClick={() => start(row.id)}>Iniciar estudio</button>}
       {['administrador', 'operativo'].includes(data?.usuario.rol) && row.estado !== 'cancelado' && <button type="button" disabled={fileBusy} className="underline disabled:opacity-50" onClick={() => { if (row.tieneResultado && !window.confirm('¿Reemplazar el resultado PDF de este estudio?')) return; selectedStudy.current = row.id; fileInput.current.click(); }}>{row.tieneResultado ? 'Reemplazar PDF' : 'Subir PDF'}</button>}
       {row.tieneResultado && <button type="button" disabled={fileBusy} className="underline disabled:opacity-50" onClick={() => download(row.id)}>Descargar PDF</button>}
     </div>

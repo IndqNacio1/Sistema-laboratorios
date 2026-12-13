@@ -29,6 +29,7 @@ export const SucursalSchema = entity('Sucursal', 'sucursales', {
 export const UsuarioSchema = entity('Usuario', 'usuarios', {
   ...person, correo: text(100), password: { ...text(255), name: 'contrasena_hash', select: false },
   rol: { ...text(20), default: 'recepcion' },
+  sesionVersion: { type: 'integer', name: 'sesion_version', default: 0 },
 });
 export const PacienteSchema = entity('Paciente', 'pacientes', {
   ...person, telefono: text(20, true), correo: text(100, true),
@@ -53,18 +54,22 @@ export const EstudioPacienteSchema = entity('EstudioPaciente', 'estudios', {
   rutaPdf: { ...text(100, true), name: 'ruta_pdf' },
   resultadoSubidoPor: uuid('resultado_subido_por', true),
   resultadoSubidoAt: { type: 'timestamptz', name: 'resultado_subido_at', nullable: true },
+  costoRegistrado: { ...money('costo_registrado'), nullable: true },
+  insumosConsumidosAt: { type: 'timestamptz', name: 'insumos_consumidos_at', nullable: true },
 });
 export const MovimientoInventarioSchema = entity('MovimientoInventario', 'movimientos_inventario', {
   id, productoId: uuid('producto_id'), usuarioId: uuid('usuario_id'), tipo: text(10), cantidad: quantity('cantidad'),
   fecha: { type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' }, motivo: { type: 'text' },
 });
 export const PagoSchema = entity('Pago', 'pagos', {
+  solicitudId: uuid('solicitud_id', true), cuentaId: uuid('cuenta_id', true),
   id, estudioId: uuid('estudio_id'), usuarioId: uuid('usuario_id'), monto: money('monto'),
   montoRecibido: money('monto_recibido', true), cambioDevuelto: { ...money('cambio_devuelto'), default: 0 },
   metodoPago: { ...text(20), name: 'metodo_pago' }, estado: { ...text(10), default: 'pendiente' },
   fecha: { type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' },
 });
 export const CuentaSchema = entity('Cuenta', 'cuentas', {
+  sucursalId: branch, saldoBase: { ...money('saldo_base'), default: 0 },
   id, nombre: text(100), tipo: text(20), saldo: { ...money('saldo'), default: 0 }, estatus: status,
 });
 export const MovimientoFinancieroSchema = entity('MovimientoFinanciero', 'movimientos_financieros', {

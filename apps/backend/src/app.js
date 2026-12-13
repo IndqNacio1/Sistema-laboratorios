@@ -12,9 +12,12 @@ import solicitudRoutes from './routes/solicitudEstudio.routes.js';
 import pagoRoutes from './routes/pago.routes.js';
 import reporteRoutes from './routes/reporte.routes.js';
 import cuentaRoutes from './routes/cuenta.routes.js';
+import financialOperationRoutes from './routes/financialOperation.routes.js';
+import equipmentRoutes from './routes/equipment.routes.js';
 import { registrarAuditoria } from './middlewares/auditoria.js';
 import errorHandler from './middlewares/errorHandler.js';
 import rateLimit from 'express-rate-limit';
+import mongoose from 'mongoose';
 
 const app = express();
 
@@ -32,6 +35,7 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', async (req, res) => {
   try {
     await AppDataSource.query('SELECT 1');
+    if (process.env.NODE_ENV === 'production' && mongoose.connection.readyState !== 1) return res.status(503).json({ estatus: 'ERROR', baseDeDatos: 'conectada', auditoria: 'no disponible' });
     res.json({ estatus: 'OK', baseDeDatos: 'conectada' });
   } catch {
     res.status(503).json({ estatus: 'ERROR', baseDeDatos: 'no disponible' });
@@ -50,6 +54,8 @@ app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, stan
 app.use('/api/auth', registrarAuditoria('Sesiones'), authRoutes);
 app.use('/api/pagos', registrarAuditoria('Cobros'), pagoRoutes);
 app.use('/api/cuentas', registrarAuditoria('Cuentas financieras'), cuentaRoutes);
+app.use('/api/finanzas', registrarAuditoria('Finanzas'), financialOperationRoutes);
+app.use('/api/equipos', registrarAuditoria('Equipo médico'), equipmentRoutes);
 app.use('/api/reportes', reporteRoutes);
 app.use(errorHandler);
 

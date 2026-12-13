@@ -22,6 +22,7 @@ export const getInventario = async (req, res) => {
 
 export const createInventario = async (req, res) => {
     const { articulo, unidad_medida, cantidad = '0', stockMinimo = '0', codigoBarras, clave, foto, estatus = 'activo' } = req.body || {};
+    if (Number(cantidad) !== 0) return res.status(400).json({ message: 'Registra las existencias mediante inventario inicial, compras o movimientos.' });
     const validQuantity = (value) => ['string', 'number'].includes(typeof value) && /^\d{1,9}(\.\d{1,3})?$/.test(String(value));
     if (typeof articulo !== 'string' || !articulo.trim() || articulo.trim().length > 150
         || typeof unidad_medida !== 'string' || !unidad_medida.trim() || unidad_medida.trim().length > 50

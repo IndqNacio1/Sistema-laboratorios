@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, shell, net } = require('electron');
 const { mkdirSync } = require('node:fs');
 const { mkdir } = require('node:fs/promises');
 const { join, resolve } = require('node:path');
@@ -6,6 +6,8 @@ const { pathToFileURL } = require('node:url');
 const express = require('express');
 const { readSettings, validateSettings, saveSettings, publicSettings, keys } = require('./settings.cjs');
 const { prepareDatabase } = require('./database.cjs');
+const { checkConnections } = require('./connections.cjs');
+const { ensureLocalMongo } = require('./local-mongo.cjs');
 
 app.setName('Sistema de Laboratorios');
 if (process.env.LAB_DESKTOP_PROFILE) {
@@ -37,6 +39,14 @@ async function showSetup(message = '') {
 }
 
 async function startBackend() {
+  if (settings.CONNECTION_MODE === 'remote') {
+    settings = validateSettings(settings);
+    const checked = await checkConnections(settings, (...args) => net.fetch(...args));
+    if (!checked.servidor.ok) throw new Error(checked.servidor.message);
+    origin = settings.SERVER_URL;
+    await window.loadURL(origin);
+    return;
+  }
   await prepareDatabase(root, settings);
   for (const key of keys) process.env[key] = String(settings[key] || '');
   process.env.RESULTS_DIR = join(directory, 'resultados');
@@ -45,6 +55,7 @@ async function startBackend() {
   dataSource.setOptions({ extra: { connectionTimeoutMillis: 8000 } });
   await dataSource.initialize();
   mongoose = require('mongoose');
+  await ensureLocalMongo(settings.MONGO_URI);
   const mongo = await import(pathToFileURL(join(root, 'apps/backend/src/config/mongo.js')).href);
   await mongo.conectarMongoDB();
   const { default: api } = await import(pathToFileURL(join(root, 'apps/backend/src/app.js')).href);
@@ -118,12 +129,22 @@ if (!app.requestSingleInstanceLock()) {
       requireSetup(event);
       await shell.openPath(directory);
     });
+    ipcMain.handle('setup:check', async (event, values) => {
+      requireSetup(event);
+      try {
+        const next = validateSettings(values, settings || {});
+        return { ok: true, services: await checkConnections(next, (...args) => net.fetch(...args)) };
+      } catch { return { ok: false, message: 'Revisa los datos de conexión antes de comprobarlos.' }; }
+    });
     ipcMain.handle('setup:save', async (event, values) => {
       requireSetup(event);
       try {
         if (!values || typeof values !== 'object') throw new Error('Revisa la configuración.');
         const next = validateSettings(values, settings || {});
-        await prepareDatabase(root, next, { email: values.adminEmail, password: values.adminPassword });
+        if (next.CONNECTION_MODE === 'remote') {
+          const checked = await checkConnections(next, (...args) => net.fetch(...args));
+          if (!checked.servidor.ok) throw new Error(checked.servidor.message);
+        } else await prepareDatabase(root, next, { email: values.adminEmail, password: values.adminPassword });
         await saveSettings(directory, next);
         setTimeout(() => { app.relaunch(); app.quit(); }, 200);
         return { ok: true };
@@ -131,7 +152,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     await window.loadFile(join(__dirname, 'loading.html'));
     try {
-      settings = await readSettings(directory, app.isPackaged ? null : join(root, 'apps/backend/.env'));
+      settings = await readSettings(directory, app.isPackaged ? null : join(root, 'apps/backend/.env'), join(__dirname, 'deployment.json'));
       if (!settings) return await showSetup();
       await startBackend();
     } catch (error) { await showSetup(connectionMessage(error)); }

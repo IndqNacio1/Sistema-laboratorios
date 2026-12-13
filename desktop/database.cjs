@@ -23,6 +23,8 @@ async function prepareDatabase(root, settings, initialAdmin = {}) {
     if (!current.rowCount) await client.query(await sql('003_resultados_pdf.sql'));
     const sessionVersion = await client.query("SELECT version FROM laboratorio.schema_migrations WHERE version = '004_sesiones_revocadas'");
     if (!sessionVersion.rowCount) await client.query(await sql('004_sesiones_revocadas.sql'));
+    const operationVersion = await client.query("SELECT version FROM laboratorio.schema_migrations WHERE version='005_operacion_completa'");
+    if (!operationVersion.rowCount) await client.query(await sql('005_operacion_completa.sql'));
     const admin = await client.query("SELECT id FROM laboratorio.usuarios WHERE rol = 'administrador' AND estatus = 'activo' LIMIT 1");
     if (!admin.rowCount) {
       const { email, password } = initialAdmin;

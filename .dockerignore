@@ -1,0 +1,15 @@
+**/node_modules
+**/.env*
+**/uploads
+**/dist
+**/tests
+.git
+release
+tmp
+temp
+logs
+docs
+*.log
+**/config.json
+**/*.db
+**/*.sqlite

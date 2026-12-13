@@ -33,6 +33,13 @@ Ejecutar `npm run desktop:dev` para abrir el programa o `npm run desktop:dist` p
 
 ## Documentacion
 
+- [Manual de usuario](docs/manual-usuario.md)
+- [Instalador de Windows 0.3.0](docs/instalador-windows.md)
+- [Despliegue centralizado en Railway](docs/despliegue-railway.md)
+- [Instalación y entrega 0.2.0](docs/entrega.md)
+
+- [Operación integrada: finanzas, inventario, materiales y recuperación](docs/api/operacion-integrada.md)
+
 - [Actualización del backend de Cristhian — PR 9](docs/api/integracion-pr9-actualizacion-2026-12-02.md)
 
 - [Reportes, bitácora y cuentas financieras](docs/api/reportes-bitacora-cuentas.md)

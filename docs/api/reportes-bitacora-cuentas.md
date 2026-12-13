@@ -1,5 +1,7 @@
 # Reportes, bitácora y cuentas financieras
 
+Este documento describe el primer avance de estos módulos. La vinculación de cobros, abonos, ajustes, transferencias y cierres se completó posteriormente; consultar [operación integrada](operacion-integrada.md) para el comportamiento vigente.
+
 Implementación del 2 de diciembre de 2026, a partir de las actividades pendientes. Los commits se realizan en la fecha de implementación.
 
 ## Resultados clínicos

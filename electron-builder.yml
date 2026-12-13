@@ -15,8 +15,11 @@ files:
   - "!**/uploads/**"
   - "!**/config.json"
   - "!**/tests/**"
+  - "!desktop/verify-package.cjs"
+  - "!desktop/build.cjs"
 win:
-  target: nsis
+  icon: desktop/assets/laboratorio.ico
+  target: msi
   signAndEditExecutable: false
   artifactName: Sistema-Laboratorios-${version}-Setup.${ext}
 nsis:
@@ -27,3 +30,9 @@ nsis:
   createStartMenuShortcut: true
   runAfterFinish: false
   deleteAppDataOnUninstall: false
+msi:
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: false

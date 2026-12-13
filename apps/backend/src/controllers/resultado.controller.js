@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { AppDataSource } from '../config/db.js';
 import { EstudioPacienteSchema, PacienteSchema } from '../entities/Laboratorio.js';
 import { notificarResultadosListos } from '../services/email.service.js';
+import { consumeMaterials } from '../services/materials.service.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const resultsDirectory = () => process.env.RESULTS_DIR || fileURLToPath(new URL('../../uploads/', import.meta.url));
@@ -41,6 +42,7 @@ export async function subirResultadoEstudio(req, res, next) {
       const patient = await manager.getRepository(PacienteSchema).findOne({ where: { id: study.pacienteId }, lock: { mode: 'pessimistic_read' } });
       if (req.user.rol !== 'administrador' && patient.sucursalId !== req.user.sucursalId) throw fail(403, 'El paciente cambió de sucursal.');
       const previous = study.rutaPdf;
+      await consumeMaterials(manager, study, req.user.id);
       await repo.update(study.id, { rutaPdf: filename, estado: 'completado', resultadoSubidoPor: req.user.id, resultadoSubidoAt: new Date() });
       return { previous, patient, study: await repo.findOneByOrFail({ id: study.id }) };
     });

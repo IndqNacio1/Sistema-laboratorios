@@ -1,0 +1,14 @@
+import React, { useEffect, useState } from 'react';
+import AppShell from '../layouts/AppShell.jsx';
+import OperationForm from '../components/OperationForm.jsx';
+import DataTable from '../components/DataTable.jsx';
+import { requestJson } from '../services/apiClient.js';
+import { useSession } from '../context/SessionContext.jsx';
+export default function EquipmentPage() {
+  const { user } = useSession(), admin = user.rol === 'administrador';
+  const [rows, setRows] = useState([]), [branches, setBranches] = useState([]), [selected, setSelected] = useState(null), [error, setError] = useState(''), [revision, setRevision] = useState(0);
+  useEffect(() => { const a = new AbortController(); Promise.all([requestJson('/equipos', { signal: a.signal }), ...(admin ? [requestJson('/sucursales', { signal: a.signal })] : [])]).then(([r, b = []]) => { if (!a.signal.aborted) { setRows(r); setBranches(b); } }).catch((e) => { if (!a.signal.aborted) setError(e.message); }); return () => a.abort(); }, [revision, admin]);
+  return <AppShell title="Equipo médico" subtitle="Laboratorio"><div className="space-y-5"><p className="text-sm text-slate-600">Catálogo de equipos y herramientas. La recepción automática de mediciones queda pendiente de definir con el laboratorio.</p>{error && <p role="alert">{error}</p>}<DataTable rows={rows} columns={[{ key: 'nombre', label: 'Equipo' }, { key: 'marca', label: 'Marca' }, { key: 'modelo', label: 'Modelo' }, { key: 'serie', label: 'Serie' }, { key: 'sucursal', label: 'Sucursal' }, { key: 'estatus', label: 'Estado' }, ...(admin ? [{ key: 'id', label: 'Datos', render: (_, row) => <button className="underline" onClick={() => setSelected({ ...row, sucursalId: row.sucursal_id })}>Editar equipo</button> }] : [])]} />
+    {admin && <><OperationForm key={selected?.id || 'nuevo'} title={selected ? 'Guardar equipo' : 'Registrar equipo'} initial={selected || { estatus: 'activo' }} fields={[{ name: 'nombre', label: 'Nombre del equipo', maxLength: 150 }, { name: 'marca', label: 'Marca', maxLength: 100 }, { name: 'modelo', label: 'Modelo', maxLength: 100 }, { name: 'serie', label: 'Número de serie', optional: true, maxLength: 100 }, { name: 'sucursalId', label: 'Sucursal del equipo', options: branches.map((b) => ({ value: b.id, label: b.nombre })) }, { name: 'estatus', label: 'Estado del equipo', options: ['activo', 'inactivo'].map((v) => ({ value: v, label: v })) }, { name: 'observaciones', label: 'Observaciones', optional: true, maxLength: 2000, wide: true }]} submit={(b) => requestJson('/equipos' + (selected ? '/' + selected.id : ''), { method: selected ? 'PUT' : 'POST', body: b })} onSaved={() => { setSelected(null); setRevision((v) => v + 1); }} />{selected && <button className="text-sm underline" onClick={() => setSelected(null)}>Cancelar edición</button>}</>}
+  </div></AppShell>;
+}

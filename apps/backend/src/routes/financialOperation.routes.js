@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { authenticate } from '../middlewares/authenticate.js';
+import { autorizarRoles as roles } from '../middlewares/autorizarRoles.js';
+import { financialOperation, debts, createStatement, listStatements, createCashClose, listCashCloses } from '../controllers/financialOperation.controller.js';
+const router = Router();
+router.use(authenticate);
+router.post('/operaciones', roles('administrador'), financialOperation);
+router.get('/pendientes', roles('administrador', 'supervisor', 'recepcion'), debts);
+router.get('/estados', roles('administrador'), listStatements);
+router.post('/estados', roles('administrador'), createStatement);
+router.get('/cortes', roles('administrador'), listCashCloses);
+router.post('/cortes', roles('administrador', 'recepcion'), createCashClose);
+export default router;

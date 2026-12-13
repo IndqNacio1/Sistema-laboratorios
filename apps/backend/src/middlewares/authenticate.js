@@ -18,6 +18,7 @@ export async function authenticate(req, res, next) {
     if (await sessionRevoked(header.slice(7))) return res.status(401).json({ message: 'La sesión fue cerrada. Inicia sesión nuevamente.' });
     const user = await AppDataSource.getRepository(UsuarioSchema).findOneBy({ id: payload.id });
     if (!user || user.estatus !== 'activo') return res.status(401).json({ message: 'La cuenta no esta disponible.' });
+    if ((payload.sv ?? 0) !== user.sesionVersion) return res.status(401).json({ message: 'Inicia sesión con tu contraseña actual.' });
     const branch = await AppDataSource.getRepository(SucursalSchema).findOneBy({ id: user.sucursalId });
     if (!branch || branch.estatus !== 'activo' || (branch.expiresAt && new Date(branch.expiresAt) <= new Date())) {
       return res.status(403).json({ message: 'Tu sucursal no está disponible.' });

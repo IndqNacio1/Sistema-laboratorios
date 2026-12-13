@@ -44,6 +44,8 @@ try {
     await appendFile(envFile, `\nJWT_SECRET=${randomBytes(48).toString('hex')}\n`);
     console.log('Se configuro JWT_SECRET en el archivo local ignorado por Git.');
   }
+  const operationVersion = await client.query("SELECT version FROM laboratorio.schema_migrations WHERE version='005_operacion_completa'");
+  if (!operationVersion.rowCount) { await client.query(await readFile(new URL('../database/005_operacion_completa.sql', import.meta.url), 'utf8')); console.log('Operación financiera, inventario y recuperación instalados.'); }
 } catch (error) {
   console.error(`No se pudo preparar la base: ${error.message}`);
   process.exitCode = 1;

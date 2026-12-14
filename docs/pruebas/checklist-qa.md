@@ -2,7 +2,7 @@
 
 - **Proyecto:** Sistema de Laboratorios Clínicos INDQ S.A. DE C.V. (`Sistema-laboratorios`)
 - **Responsable de Pruebas:** Cristhian Manuel Márquez Verdugo
-- **Responsable de Documentación:** Julio
+- **Responsable de Documentación:** Julio Cesar Lugo Franco 
 - **Rama / Versión:** `qa/evaluacion-final` / `v0.3.0`
 
 ---

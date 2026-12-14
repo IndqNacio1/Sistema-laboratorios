@@ -1,7 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { getCurrentUser, getLoginDestination, login } from '../services/authService.js';
+import { useSession } from '../context/SessionContext.jsx';
+import { navigate } from '../services/navigation.js';
 
 export default function LoginPage() {
+  const { acceptSession } = useSession();
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,7 +20,8 @@ export default function LoginPage() {
     try {
       await login(correo, password);
       const user = await getCurrentUser();
-      window.location.assign(getLoginDestination(window.location.search, user.rol));
+      acceptSession(user);
+      navigate(getLoginDestination(window.location.search, user.rol), { replace: true });
     } catch (failure) {
       setError(failure.message);
       busy.current = false;

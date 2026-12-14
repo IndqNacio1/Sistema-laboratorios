@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { getCurrentUser } from '../services/authService.js';
 import { createUser, getRegistrationOptions } from '../services/usersService.js';
 import { clearSession } from '../services/session.js';
+import { navigate } from '../services/navigation.js';
 
 const initial = { nombre: '', apellidos: '', correo: '', password: '', confirmPassword: '', rol: 'recepcion', sucursalId: '' };
 const labels = { administrador: 'Administrador', supervisor: 'Supervisor', operativo: 'Operativo', recepcion: 'Recepcion' };
@@ -39,7 +40,7 @@ export default function CreateAccountPage() {
   }, [revision]);
 
   const update = (event) => { setForm((value) => ({ ...value, [event.target.name]: event.target.value })); setError(''); };
-  const switchAccount = () => { clearSession(); window.location.assign('/login?next=%2Fcrear-cuenta'); };
+  const switchAccount = () => { clearSession(); navigate('/login?next=%2Fcrear-cuenta', { replace: true }); };
   const submit = async (event) => {
     event.preventDefault();
     if (busy.current) return;
@@ -67,7 +68,7 @@ export default function CreateAccountPage() {
           : needsLogin ? <div className="mt-4 space-y-3 text-sm text-slate-600"><p>Inicia sesion con una cuenta de administrador para registrar usuarios y asignarles su sucursal.</p><a href="/login?next=%2Fcrear-cuenta" className="inline-block rounded bg-slate-900 px-4 py-2 text-white">Iniciar sesion</a></div>
             : user && user.rol !== 'administrador' ? <div className="mt-4 space-y-3 text-sm text-slate-600"><p>Tu cuenta no tiene permiso para crear usuarios. Solicita el registro al administrador de tu laboratorio.</p><button type="button" onClick={switchAccount} className="underline">Ingresar con otra cuenta</button></div>
               : !options ? <div role="alert" className="mt-4 text-sm text-red-800"><p>{error || 'No se pudieron cargar las opciones de registro.'}</p><button type="button" onClick={() => setRevision((value) => value + 1)} className="mt-2 underline">Reintentar</button><button type="button" onClick={switchAccount} className="ml-4 underline">Cambiar cuenta</button></div>
-                : created ? <div className="mt-4 space-y-4 text-sm"><p role="status" className="font-medium text-emerald-800">Cuenta creada correctamente.</p><p className="break-words">{created.nombre} · {created.correo}</p><p>La cuenta ya puede iniciar sesion con la contrasena que asignaste. Tu sesion de administrador sigue activa.</p><div className="flex flex-wrap gap-3"><button type="button" onClick={() => { setCreated(null); setRevision((value) => value + 1); }} className="rounded border px-3 py-2">Crear otra cuenta</button><button type="button" onClick={() => { clearSession(); window.location.assign('/login'); }} className="rounded bg-slate-900 px-3 py-2 text-white">Ingresar con la nueva cuenta</button></div></div>
+                : created ? <div className="mt-4 space-y-4 text-sm"><p role="status" className="font-medium text-emerald-800">Cuenta creada correctamente.</p><p className="break-words">{created.nombre} · {created.correo}</p><p>La cuenta ya puede iniciar sesion con la contrasena que asignaste. Tu sesion de administrador sigue activa.</p><div className="flex flex-wrap gap-3"><button type="button" onClick={() => { setCreated(null); setRevision((value) => value + 1); }} className="rounded border px-3 py-2">Crear otra cuenta</button><button type="button" onClick={() => { clearSession(); navigate('/login', { replace: true }); }} className="rounded bg-slate-900 px-3 py-2 text-white">Ingresar con la nueva cuenta</button></div></div>
                   : <>
                     <p className="mt-2 text-sm text-slate-600">Asigna los datos de acceso, el rol y la sucursal del usuario.</p>
                     <p className="mt-2 text-sm text-slate-500">Administrador: {user.nombre}</p>

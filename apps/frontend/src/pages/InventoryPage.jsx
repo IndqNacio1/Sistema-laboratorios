@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { navigate } from '../services/navigation.js';
 import AppShell from '../layouts/AppShell.jsx';
 import DataTable from '../components/DataTable.jsx';
 import { getCurrentUser } from '../services/authService.js';
@@ -129,7 +130,7 @@ export default function InventoryPage() {
           ) : accessError.status === 403 ? (
             <button type="button" className="mt-2 underline" onClick={() => {
               clearSession();
-              window.location.assign(loginUrl);
+              navigate(loginUrl, { replace: true });
             }}>Cambiar de cuenta</button>
           ) : (
             <button type="button" className="mt-2 underline" onClick={() => window.location.reload()}>Reintentar</button>

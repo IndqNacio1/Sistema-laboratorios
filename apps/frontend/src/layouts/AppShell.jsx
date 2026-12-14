@@ -3,6 +3,7 @@ import { Avatar, Button, Chip } from '@mui/material';
 import { appRoutes, roleNames } from '../routes/appRoutes.js';
 import { useSession } from '../context/SessionContext.jsx';
 import { logout as closeSession } from '../services/authService.js';
+import { navigate } from '../services/navigation.js';
 
 export default function AppShell({ children, title = 'Resumen operativo', subtitle = 'Laboratorio' }) {
   const { user } = useSession();
@@ -17,7 +18,7 @@ export default function AppShell({ children, title = 'Resumen operativo', subtit
   const logout = async () => {
     if (closing) return;
     setClosing(true); setLogoutError('');
-    try { await closeSession(); window.location.assign('/login'); }
+    try { await closeSession(); navigate('/login', { replace: true }); }
     catch (error) { setLogoutError(error.message); setClosing(false); }
   };
   return (
@@ -54,7 +55,7 @@ export default function AppShell({ children, title = 'Resumen operativo', subtit
         <nav aria-label="Navegación principal" className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
           {routes.map((route) => <a key={route.path} href={route.path} aria-current={active(route) ? 'page' : undefined} className={`shrink-0 rounded-lg px-3 py-2 text-sm ${active(route) ? 'bg-sky-50 font-semibold text-sky-900' : 'text-slate-600'}`}>{route.label}</a>)}
         </nav>
-        <main id="contenido" className="mx-auto max-w-6xl px-6 py-7">{logoutError && <p role="alert" className="mb-4 rounded bg-red-50 p-3 text-sm text-red-800">{logoutError}</p>}{children}</main>
+        <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-6 py-7 focus:outline-none">{logoutError && <p role="alert" className="mb-4 rounded bg-red-50 p-3 text-sm text-red-800">{logoutError}</p>}{children}</main>
       </div>
     </div>
   );

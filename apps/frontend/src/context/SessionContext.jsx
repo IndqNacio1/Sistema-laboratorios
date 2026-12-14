@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { getCurrentUser } from '../services/authService.js';
 import { getSessionToken } from '../services/session.js';
 
@@ -37,5 +38,9 @@ export function SessionProvider({ children }) {
     window.addEventListener('laboratorio-session-cleared', clear);
     return () => window.removeEventListener('laboratorio-session-cleared', clear);
   }, []);
-  return <SessionContext.Provider value={{ user, loading, error, retry: () => setRevision((value) => value + 1) }}>{children}</SessionContext.Provider>;
+  const acceptSession = current => {
+    pending.current?.abort();
+    flushSync(() => { setUser(current); setLoading(false); setError(null); });
+  };
+  return <SessionContext.Provider value={{ user, loading, error, acceptSession, retry: () => setRevision((value) => value + 1) }}>{children}</SessionContext.Provider>;
 }
